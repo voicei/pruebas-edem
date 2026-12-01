@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jorge Pérez · Asesoramiento M&amp;A</title>
+<meta name="description" content="Despacho boutique de M&A: valoración de empresas, materiales para inversores y apoyo en compraventa de compañías.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--bg2:#f3f6fa;--panel:#ffffff;--line:rgba(18,39,82,.14);--blue:#122752;--blue2:#0d1d3d;--gold:#96762a;--gold2:#c9a753;--cream:#e7dfc6;--text:#333333;--muted:#5b6475}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--text);font-family:'Wix Madefor Display',system-ui,sans-serif;line-height:1.55;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'JetBrains Mono',monospace}
+h1,h2,h3,h4{color:var(--blue)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.grid-bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse 80% 60% at 70% 0%,rgba(18,39,82,.07),transparent 60%),radial-gradient(ellipse 50% 40% at 0% 100%,rgba(201,167,83,.12),transparent 60%),linear-gradient(var(--bg),var(--bg2))}
+.grid-bg::after{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;opacity:.6;mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%)}
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(255,255,255,.94);border-top:5px solid var(--cream);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-weight:700;font-size:20px;display:flex;align-items:baseline;gap:10px}
+.logo .m{color:var(--blue)}.logo .amp{color:var(--gold)}
+.logo small{font-size:12px;font-weight:400;color:var(--muted);letter-spacing:.1em}
+nav ul{display:flex;gap:26px;list-style:none;font-size:14px;color:var(--muted)}
+nav ul a:hover{color:var(--blue)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;border-radius:999px;font-weight:700;font-size:14px;border:1px solid var(--blue);color:#fff;background:var(--blue);transition:transform .2s,box-shadow .2s;cursor:pointer;font-family:inherit}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(18,39,82,.3)}
+.btn.ghost{background:transparent;color:var(--blue);border-color:var(--blue)}
+.hero{min-height:calc(100vh - 64px);display:flex;align-items:center;position:relative;padding:80px 0}
+.tag{display:inline-flex;gap:10px;align-items:center;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);border:1px solid var(--line);padding:6px 14px;border-radius:999px;background:rgba(18,39,82,.05)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gold2);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+h1{font-size:clamp(44px,8vw,110px);line-height:.95;letter-spacing:-.04em;margin:28px 0 24px;font-weight:700}
+h1 .b{color:var(--blue)}h1 .y{color:var(--gold)}
+h1 .outline{color:#4d6aa3;font-weight:400}
+.lead{font-size:clamp(17px,2vw,21px);color:var(--muted);max-width:640px;margin-bottom:36px}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap}
+.merge{position:absolute;right:0;top:50%;transform:translateY(-50%);width:420px;height:420px;pointer-events:none}
+.orb{position:absolute;top:50%;width:180px;height:180px;border-radius:50%;mix-blend-mode:multiply;filter:blur(2px)}
+.orb.a{left:40px;background:radial-gradient(circle,rgba(18,39,82,.55),rgba(18,39,82,.15) 60%,transparent 70%);animation:ma 6s ease-in-out infinite}
+.orb.b{right:40px;background:radial-gradient(circle,rgba(201,167,83,.65),rgba(201,167,83,.2) 60%,transparent 70%);animation:mb 6s ease-in-out infinite}
+@keyframes ma{0%,100%{transform:translate(0,-50%)}50%{transform:translate(90px,-50%) scale(1.15)}}
+@keyframes mb{0%,100%{transform:translate(0,-50%)}50%{transform:translate(-90px,-50%) scale(1.15)}}
+.ring{position:absolute;inset:20px;border:1px dashed rgba(18,39,82,.3);border-radius:50%;animation:spin 30s linear infinite}
+.ring.r2{inset:70px;border-color:rgba(201,167,83,.55);animation-duration:20s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;background:rgba(18,39,82,.04);padding:16px 0}
+.ticker-track{display:flex;gap:56px;white-space:nowrap;width:max-content;animation:scroll 40s linear infinite}
+.ticker span{font-size:14px;color:var(--muted);letter-spacing:.08em}
+.ticker b{color:var(--gold);margin-right:6px}
+@keyframes scroll{to{transform:translateX(-50%)}}
+section{padding:110px 0;position:relative}
+.eyebrow{font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+h2{font-size:clamp(32px,5vw,58px);line-height:1;letter-spacing:-.03em;margin-bottom:20px}
+h2 .b{color:var(--gold)}
+.sub{color:var(--muted);max-width:660px;font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-top:56px}
+.stat{background:var(--bg);padding:34px 26px}
+.stat .n{font-size:clamp(34px,4.5vw,54px);font-weight:700;color:var(--blue);line-height:1}
+.stat:nth-child(even) .n{color:var(--gold)}
+.stat .l{color:var(--muted);font-size:14px;margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:56px}
+.card{position:relative;padding:32px;border-radius:20px;background:var(--panel);border:1px solid var(--line);box-shadow:0 2px 14px rgba(18,39,82,.05);transition:transform .3s,box-shadow .3s;overflow:hidden}
+.card:hover{transform:translateY(-6px);box-shadow:0 20px 60px rgba(18,39,82,.12);border-color:var(--blue)}
+.card .ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;border:1px solid var(--blue);color:var(--blue);margin-bottom:22px;font-size:22px}
+.card:nth-child(even) .ico{border-color:var(--gold);color:var(--gold)}
+.card h3{font-size:22px;margin-bottom:10px}
+.card p{color:var(--muted);font-size:15px}
+.card ul{list-style:none;margin-top:16px;font-size:13px;color:var(--text)}
+.card li{padding:5px 0;border-top:1px solid var(--line)}
+.card li::before{content:"› ";color:var(--gold)}
+/* tabs */
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:44px}
+.tab{font-family:inherit;font-size:15px;font-weight:700;padding:12px 22px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s}
+.tab:hover{color:var(--text);border-color:var(--blue)}
+.tab[aria-selected=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tabpanel{display:none;margin-top:28px;grid-template-columns:1.1fr 1fr;gap:20px}
+.tabpanel.on{display:grid}
+.tabpanel .card:hover{transform:none}
+.tabpanel ol{list-style:none;counter-reset:s;margin-top:6px}
+.tabpanel ol li{counter-increment:s;padding:14px 0 14px 46px;border-top:1px solid var(--line);position:relative;color:var(--text);font-size:15px}
+.tabpanel ol li:first-child{border-top:0}
+.tabpanel ol li::before{content:counter(s);position:absolute;left:0;top:12px;width:30px;height:30px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-size:13px;font-family:'JetBrains Mono',monospace}
+.tabpanel ol li span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.deliv{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.deliv span{border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;color:var(--blue);background:rgba(18,39,82,.05)}
+.timeline{margin-top:64px;position:relative}
+.timeline::before{content:"";position:absolute;left:27px;top:0;bottom:0;width:2px;background:linear-gradient(var(--blue),var(--gold2))}
+.step{display:grid;grid-template-columns:56px 1fr;gap:28px;padding-bottom:44px;opacity:0;transform:translateX(-20px);transition:all .7s}
+.step.in{opacity:1;transform:none}
+.step .num{width:56px;height:56px;border-radius:50%;background:var(--bg);border:2px solid var(--blue);display:grid;place-items:center;font-weight:700;color:var(--blue);position:relative;z-index:1}
+.step:nth-child(even) .num{border-color:var(--gold);color:var(--gold)}
+.step h3{font-size:24px;margin:8px 0 6px}
+.step p{color:var(--muted);max-width:640px}
+.step .dur{font-size:12px;color:var(--gold);letter-spacing:.1em}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:56px}
+.about .card .when{font-size:12px;color:var(--gold);letter-spacing:.1em;margin-bottom:10px}
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px}
+.badge{border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;color:var(--blue);background:rgba(18,39,82,.05)}
+/* valuation */
+#valoracion{padding-top:90px}
+.vbox{margin-top:48px;display:grid;grid-template-columns:1fr 1.05fr;gap:24px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:32px;box-shadow:0 2px 14px rgba(18,39,82,.05)}
+.field{margin-bottom:22px}
+.field label{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:10px;gap:10px}
+.field label output{color:var(--text);font-weight:700}
+select,input[type=text],input[type=email]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--text);font-family:inherit;font-size:15px;outline:none}
+select:focus,input[type=text]:focus,input[type=email]:focus{border-color:var(--blue)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--gold2));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--bg);border:3px solid var(--gold2);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--bg);border:3px solid var(--gold2);cursor:pointer}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.result .lbl{font-size:12px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+.result .big{font-size:clamp(38px,5.5vw,64px);font-weight:700;color:var(--gold);line-height:1.05;margin:8px 0 4px}
+.result .rng{color:var(--muted);font-size:14px;margin-bottom:22px}
+.range{position:relative;height:46px;margin:4px 0 26px}
+.range .track{position:absolute;left:0;right:0;top:20px;height:6px;border-radius:6px;background:rgba(18,39,82,.1)}
+.range .fill{position:absolute;top:20px;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--blue),var(--gold2));transition:all .25s}
+.range .mid{position:absolute;top:12px;width:2px;height:22px;background:var(--text);transition:left .25s}
+.range .t{position:absolute;top:0;font-size:11px;color:var(--muted);transform:translateX(-50%);white-space:nowrap;transition:left .25s}
+.result .row{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.result .row span:last-child{color:var(--blue);font-weight:700}
+.note{font-size:12px;color:var(--muted);margin-top:14px}
+.lead-form{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
+.lead-form h4{font-size:17px;margin-bottom:4px}
+.lead-form p{font-size:13px;color:var(--muted);margin-bottom:14px}
+.lead-form .two{margin-bottom:12px}
+.lead-form .btn{width:100%}
+.gloss{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:56px}
+details{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:20px 24px}
+details[open]{border-color:var(--blue)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:17px;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--gold);font-size:24px;transition:transform .3s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--muted);margin-top:12px;font-size:15px}
+.cta{text-align:center;border-radius:32px;padding:90px 28px;background:radial-gradient(ellipse at 50% 0%,rgba(201,167,83,.2),transparent 65%),var(--blue);color:#e9f1f7}.cta h2{color:#fff}.cta h2 .b{color:var(--cream)}.cta .eyebrow{color:var(--gold2)}.cta .sub{color:rgba(233,241,247,.8)}.cta .links{color:rgba(233,241,247,.7)}.cta .btn{background:var(--cream);border-color:var(--cream);color:var(--blue)}.cta .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.cta h2{font-size:clamp(36px,6vw,76px)}
+.cta .sub{margin:0 auto 36px}
+.contact{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.links{margin-top:34px;display:flex;gap:26px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:14px}
+footer{background:var(--bg2);border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer p{max-width:620px}
+.float{position:fixed;right:20px;bottom:20px;z-index:60;box-shadow:0 10px 30px rgba(18,39,82,.25);opacity:0;pointer-events:none;transform:translateY(12px);transition:all .3s}
+.float.show{opacity:1;pointer-events:auto;transform:none}
+.reveal{opacity:0;transform:translateY(30px);transition:all .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (max-width:960px){.merge{opacity:.3;width:300px;height:300px;right:-60px}.cards{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.vbox,.about,.tabpanel.on{grid-template-columns:1fr}nav ul{display:none}}
+@media (max-width:640px){.wrap{padding:0 16px}.cards,.gloss,.two{grid-template-columns:1fr}section{padding:76px 0}.merge{display:none}.panel{padding:22px}.logo small{display:none}.btn{padding:11px 16px}.float{left:16px;right:16px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal,.step{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<nav>
+  <div class="wrap">
+    <a href="#" class="logo"><span><span class="m">M</span><span class="amp">&amp;</span><span class="m">A</span></span><small>JORGE PÉREZ</small></a>
+    <ul>
+      <li><a href="#valoracion">Valoración</a></li>
+      <li><a href="#clientes">Para quién</a></li>
+      <li><a href="#servicios">Servicios</a></li>
+      <li><a href="#metodo">Método</a></li>
+      <li><a href="#trayectoria">Trayectoria</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <a href="#contacto" class="btn">Hablemos →</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="merge" aria-hidden="true"><div class="ring"></div><div class="ring r2"></div><div class="orb a"></div><div class="orb b"></div></div>
+    <span class="tag mono"><span class="dot"></span>Despacho boutique de M&amp;A</span>
+    <h1><span class="b">Compra.</span><br><span class="y">Vende.</span><br><span class="outline">Con cabeza.</span></h1>
+    <p class="lead">Asesoramiento en compraventa de empresas para fundadores y compañías en crecimiento: valoración rigurosa, materiales que convencen a inversores y apoyo en la negociación, de la primera idea al cierre.</p>
+    <div class="hero-actions">
+      <a href="#valoracion" class="btn">Calcula el valor de tu empresa</a>
+      <a href="#contacto" class="btn ghost">Agenda 15 minutos</a>
+    </div>
+  </div>
+</header>
+
+<div class="ticker mono" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+
+<section id="valoracion">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="eyebrow mono">// Valoración orientativa</p>
+      <h2>¿Cuánto <span class="b">vale</span> tu empresa?</h2>
+      <p class="sub">Responde cinco datos y obtén un rango de valor en segundos. Después, envíame el resultado y te preparo una valoración real.</p>
+    </div>
+    <div class="vbox reveal">
+      <div class="panel">
+        <div class="field"><label for="sector">Sector</label>
+          <select id="sector">
+            <option value="tech">Tecnología / SaaS</option>
+            <option value="serv" selected>Servicios profesionales</option>
+            <option value="ind">Industria y manufactura</option>
+            <option value="dist">Distribución y retail</option>
+            <option value="salud">Salud y bienestar</option>
+            <option value="inm">Inmobiliario y construcción</option>
+            <option value="otro">Otro</option>
+          </select></div>
+        <div class="field"><label for="rev">Ingresos anuales <output id="o-rev" class="mono"></output></label><input type="range" id="rev" min="0.5" max="200" step="0.5" value="20"></div>
+        <div class="field"><label for="mar">Margen EBITDA <output id="o-mar" class="mono"></output></label><input type="range" id="mar" min="2" max="50" step="1" value="15"></div>
+        <div class="field"><label for="gro">Crecimiento anual de ingresos <output id="o-gro" class="mono"></output></label><input type="range" id="gro" min="-10" max="50" step="1" value="8"></div>
+        <div class="field"><label for="debt">Deuda financiera neta <output id="o-debt" class="mono"></output></label><input type="range" id="debt" min="0" max="150" step="0.5" value="3"></div>
+      </div>
+      <div class="panel result">
+        <div class="lbl mono">Valor del capital (equity) estimado</div>
+        <div class="big mono" id="r-mid">—</div>
+        <div class="rng mono" id="r-rng">—</div>
+        <div class="range" aria-hidden="true">
+          <div class="track"></div><div class="fill" id="fill"></div><div class="mid" id="midm"></div>
+          <span class="t mono" id="t-lo">—</span><span class="t mono" id="t-hi">—</span>
+        </div>
+        <div class="row"><span>EBITDA estimado</span><span class="mono" id="r-ebitda">—</span></div>
+        <div class="row"><span>Múltiplo EV/EBITDA aplicado</span><span class="mono" id="r-mult">—</span></div>
+        <div class="row"><span>Enterprise Value</span><span class="mono" id="r-ev">—</span></div>
+        <div class="row"><span>– Deuda neta</span><span class="mono" id="r-debt">—</span></div>
+        <p class="note">Ejercicio ilustrativo basado en rangos de múltiplos orientativos por sector, ajustados por crecimiento y tamaño. No constituye una valoración ni asesoramiento financiero.</p>
+        <form class="lead-form" id="lead" autocomplete="on">
+          <h4>Recibe una valoración real</h4>
+          <p>Te respondo con una valoración fundamentada con DCF y comparables. Usaré tus datos solo para contactarte sobre esto.</p>
+          <div class="two">
+            <input type="text" id="l-name" placeholder="Tu nombre" aria-label="Tu nombre" required>
+            <input type="email" id="l-mail" placeholder="Tu email" aria-label="Tu email" required>
+          </div>
+          <input type="text" id="l-honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0">
+          <div class="field" style="margin-bottom:12px"><select id="l-goal" aria-label="Objetivo">
+            <option>Quiero vender mi empresa</option>
+            <option>Quiero comprar una empresa</option>
+            <option>Busco inversión</option>
+            <option>Solo quiero saber cuánto vale</option>
+          </select></div>
+          <button type="submit" class="btn">Pedir mi valoración →</button>
+          <p class="note" id="l-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="intro">
+  <div class="wrap reveal">
+    <p class="eyebrow mono">// Por qué conmigo</p>
+    <h2>Trato directo.<br><span class="b">Sin intermediarios.</span></h2>
+    <p class="sub">Trabajas con la persona que analiza tu operación, construye el modelo y prepara el material. Base analítica, experiencia operativa y mentalidad de fundador.</p>
+    <div class="stats">
+      <div class="stat"><div class="n mono" data-count="8">0</div><div class="l">proyectos propios liderados de forma autónoma con AirByMedia</div></div>
+      <div class="stat"><div class="n mono" data-count="50" data-suf=".000 €">0</div><div class="l">facturados en esos proyectos, captando y negociando cada cliente</div></div>
+      <div class="stat"><div class="n mono" data-count="45">0</div><div class="l">licitaciones cerradas en el departamento de Compras de Lidl</div></div>
+      <div class="stat"><div class="n mono" data-count="4">0</div><div class="l">idiomas de trabajo: inglés, alemán, catalán y castellano</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="clientes">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="eyebrow mono">// Para quién</p>
+      <h2>Tu operación, <span class="b">tu enfoque</span></h2>
+      <p class="sub">Cada situación pide un trabajo distinto. Elige la tuya.</p>
+    </div>
+    <div class="tabs reveal" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-t="vender">Quiero vender</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="comprar">Quiero comprar</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="inversion">Busco inversión</button>
+    </div>
+    <div class="tabpanel on" id="p-vender">
+      <div class="card"><h3>Vender tu empresa en las mejores condiciones</h3><p>Preparamos la compañía para que un comprador la vea como lo que realmente vale, y defiendes el precio con números.</p>
+        <ol>
+          <li>Diagnóstico y valoración<span>DCF, comparables y rango de precio objetivo.</span></li>
+          <li>Preparación de la compañía<span>Normalización de resultados y orden de la información.</span></li>
+          <li>Materiales de venta<span>Teaser y memorando informativo.</span></li>
+          <li>Negociación<span>Ofertas, condiciones y calendario hasta la firma.</span></li>
+        </ol></div>
+      <div class="card"><h3>Entregables</h3><p>Lo que recibes concretamente al terminar cada fase.</p>
+        <div class="deliv"><span>Modelo financiero en Excel</span><span>Informe de valoración</span><span>Teaser</span><span>Memorando informativo</span><span>Rango de precio y límites</span><span>Guion de negociación</span></div></div>
+    </div>
+    <div class="tabpanel" id="p-comprar">
+      <div class="card"><h3>Comprar con tesis y sin sorpresas</h3><p>Defines qué buscas, priorizamos candidatas y entras en la negociación sabiendo cuánto vale de verdad.</p>
+        <ol>
+          <li>Tesis de inversión<span>Criterios de búsqueda y rango de precio.</span></li>
+          <li>Screening de targets<span>Long list → short list con análisis comparativo.</span></li>
+          <li>Valoración y due diligence operativa<span>Contratos, proveedores y datos de operación.</span></li>
+          <li>Negociación<span>Precio, condiciones y coordinación con tus asesores.</span></li>
+        </ol></div>
+      <div class="card"><h3>Entregables</h3><p>Lo que recibes concretamente al terminar cada fase.</p>
+        <div class="deliv"><span>Tesis y criterios de búsqueda</span><span>Short list de targets</span><span>Valoración del target</span><span>Informe de hallazgos</span><span>Estrategia de negociación</span></div></div>
+    </div>
+    <div class="tabpanel" id="p-inversion">
+      <div class="card"><h3>Presentarte a inversores con credibilidad</h3><p>Una ronda se gana con una historia clara y unos números que aguanten las preguntas difíciles.</p>
+        <ol>
+          <li>Valoración de la compañía<span>Qué valoración es defendible y por qué.</span></li>
+          <li>Modelo financiero<span>Proyecciones, hipótesis y escenarios.</span></li>
+          <li>Pitch y materiales<span>Pitch deck, teaser y resumen financiero.</span></li>
+          <li>Preparación de reuniones<span>Preguntas difíciles y negociación de condiciones.</span></li>
+        </ol></div>
+      <div class="card"><h3>Entregables</h3><p>Lo que recibes concretamente al terminar cada fase.</p>
+        <div class="deliv"><span>Modelo financiero</span><span>Pitch deck</span><span>Teaser</span><span>Resumen financiero</span><span>Lista de preguntas difíciles</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="servicios">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="eyebrow mono">// Servicios</p>
+      <h2>Qué <span class="b">hago</span> por ti</h2>
+      <p class="sub">Del análisis al papel que se envía al inversor. Cada encargo se acota por escrito antes de empezar.</p>
+    </div>
+    <div class="cards">
+      <article class="card reveal"><div class="ico mono">◈</div><h3>Valoración de empresas</h3><p>Cuánto vale tu compañía o la que quieres comprar, con una metodología que puedas defender en la mesa.</p><ul><li>Modelo DCF en Excel</li><li>Múltiplos y comparables</li><li>Escenarios y sensibilidades</li></ul></article>
+      <article class="card reveal"><div class="ico mono">▤</div><h3>Materiales para inversores</h3><p>Pitch, teaser y memorando informativo que cuentan tu historia con números y sin ruido.</p><ul><li>Pitch deck y teaser</li><li>Resumen financiero</li><li>Preparación de preguntas difíciles</li></ul></article>
+      <article class="card reveal"><div class="ico mono">⌕</div><h3>Búsqueda y screening de targets</h3><p>Si vas a comprar: definimos la tesis, el perfil de empresa buscada y priorizamos candidatas.</p><ul><li>Criterios de búsqueda</li><li>Long list → short list</li><li>Análisis comparativo</li></ul></article>
+      <article class="card reveal"><div class="ico mono">☰</div><h3>Due diligence operativa</h3><p>Revisión de contratos, compras, proveedores y datos de operación para detectar riesgos y palancas de valor.</p><ul><li>Análisis de contratos y proveedores</li><li>Análisis de datos operativos</li><li>Informe de hallazgos</li></ul></article>
+      <article class="card reveal"><div class="ico mono">⇄</div><h3>Apoyo en negociación</h3><p>Preparación y acompañamiento en la negociación comercial: precio, condiciones y calendario.</p><ul><li>Rango de precio y límites</li><li>Estrategia de negociación</li><li>Seguimiento hasta el cierre</li></ul></article>
+      <article class="card reveal"><div class="ico mono">↗</div><h3>Estrategia y modelo de negocio</h3><p>Antes de vender o comprar, claridad sobre la propuesta de valor, el mercado y el plan comercial.</p><ul><li>Estrategia de mercado</li><li>Modelo de negocio</li><li>Plan comercial</li></ul></article>
+    </div>
+    <p class="note reveal" style="margin-top:24px">Los aspectos jurídicos y fiscales de la operación (contratos, SPA, estructura fiscal) se coordinan con tus abogados y asesores fiscales.</p>
+  </div>
+</section>
+
+<section id="metodo">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="eyebrow mono">// Cómo trabajamos</p>
+      <h2>Un método <span class="b">claro</span></h2>
+    </div>
+    <div class="timeline">
+      <div class="step"><div class="num mono">01</div><div><div class="dur mono">PRIMER CONTACTO</div><h3>Llamada de 15 minutos</h3><p>Me cuentas qué quieres hacer: vender, comprar o valorar. Te digo con franqueza si puedo ayudarte y cómo.</p></div></div>
+      <div class="step"><div class="num mono">02</div><div><div class="dur mono">ALCANCE</div><h3>Diagnóstico y propuesta</h3><p>Reviso la información disponible y te propongo un alcance por escrito: entregables, plazos y condiciones.</p></div></div>
+      <div class="step"><div class="num mono">03</div><div><div class="dur mono">EJECUCIÓN</div><h3>Análisis, modelo y materiales</h3><p>Construyo la valoración, preparo los documentos y analizo contrapartes o targets. Revisiones periódicas contigo.</p></div></div>
+      <div class="step"><div class="num mono">04</div><div><div class="dur mono">CIERRE</div><h3>Negociación y seguimiento</h3><p>Te acompaño en las conversaciones con la otra parte y en la coordinación con tus asesores hasta firmar.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="trayectoria">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="eyebrow mono">// Trayectoria</p>
+      <h2>Quién está <span class="b">detrás</span></h2>
+      <p class="sub">Jorge Pérez Martínez. Formación en dirección de empresas, experiencia en una multinacional y dos proyectos como fundador.</p>
+    </div>
+    <div class="about">
+      <article class="card reveal"><div class="when mono">10/2026 – 03/2027</div><h3>MBA · EDEM Escuela de Empresarios</h3><p>Nota media actual: 9. Módulos de M&amp;A, venture capital y private equity, aspectos legales de transacciones corporativas, consultoría y Excel. Miembro del EDEM Investment Team, con valoración de una empresa en el Atitlan Challenge.</p></article>
+      <article class="card reveal"><div class="when mono">2025 – 2026</div><h3>Fundador · AirByMedia</h3><p>Agencia de monetización de creadores. 8 proyectos y 50.000 € facturados. Diseñé la propuesta de valor, el modelo de negocio y la estrategia comercial; capté y gestioné cada cliente, del análisis a los resultados.</p></article>
+      <article class="card reveal"><div class="when mono">2023 – 2024</div><h3>Cofundador y CEO · Umoove</h3><p>Startup de movilidad nacida tras ganar el 1.er premio del ESADE Start-Up Hackathon (marzo 2023). Equipo de 6. Preparé el pitch y los materiales para inversores; la startup consiguió financiación pre-seed europea.</p></article>
+      <article class="card reveal"><div class="when mono">2021 – 2024</div><h3>Programa dual BBA becado · Lidl</h3><p>Rotación por Desarrollo de Ventas, Compras, Inmuebles y tiendas. 45 licitaciones cerradas en Compras y seguimiento de los contratos de una red de más de 700 tiendas. Análisis de datos para decisiones de operativa y expansión.</p></article>
+    </div>
+    <div class="badges reveal">
+      <span class="badge mono">Modelización financiera · DCF y comparables</span>
+      <span class="badge mono">Excel profesional</span>
+      <span class="badge mono">Análisis de datos</span>
+      <span class="badge mono">Negociación comercial</span>
+      <span class="badge mono">Inglés · Alemán · Catalán · Castellano</span>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="reveal"><p class="eyebrow mono">// Preguntas</p><h2>Lo que <span class="b">suelen preguntar</span></h2></div>
+    <div class="gloss reveal">
+      <details><summary>¿Cuánto cuesta?</summary><p>Depende del alcance: no es lo mismo una valoración que acompañar una operación entera. Tras la primera llamada te envío una propuesta por escrito con el precio cerrado.</p></details>
+      <details><summary>¿Qué necesito para empezar?</summary><p>Los últimos estados financieros, una descripción del negocio y claridad sobre tu objetivo. El resto lo vamos pidiendo según avance el trabajo.</p></details>
+      <details><summary>¿Es confidencial?</summary><p>Sí. Firmo un acuerdo de confidencialidad (NDA) antes de recibir información sensible de tu empresa.</p></details>
+      <details><summary>¿Sustituyes a mis abogados?</summary><p>No. Me ocupo de la parte financiera, analítica y comercial. Contratos, SPA y estructura fiscal los coordino con tus asesores jurídicos y fiscales.</p></details>
+      <details><summary>¿Trabajas solo?</summary><p>El trabajo de análisis, modelo y materiales lo hago yo directamente. Si la operación requiere abogados, auditores u otros especialistas, los coordinamos.</p></details>
+      <details><summary>¿Qué precisión tiene la calculadora?</summary><p>Es orientativa: usa rangos de múltiplos habituales por sector. Una valoración real analiza tus cuentas, tu caja, tu riesgo y tu mercado, y puede diferir bastante.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="contacto">
+  <div class="wrap">
+    <div class="cta reveal">
+      <p class="eyebrow mono">// Siguiente paso</p>
+      <h2>¿Tienes una operación<br><span class="b">en mente?</span></h2>
+      <p class="sub">Cuéntamela en 15 minutos. Sin compromiso.</p>
+      <div class="contact">
+        <a href="mailto:jorgeperezbmm@gmail.com?subject=Consulta%20M%26A" class="btn">Escríbeme</a>
+        <a href="tel:+34637604941" class="btn ghost">+34 637 604 941</a>
+        <a href="https://www.linkedin.com/in/jorgeperezmartinezz" target="_blank" rel="noopener" class="btn ghost">LinkedIn</a>
+      </div>
+      <div class="links"><span>jorgeperezbmm@gmail.com</span><span>Valencia, España</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span><span style="color:var(--blue)">M</span><span style="color:var(--gold)">&amp;</span><span style="color:var(--blue)">A</span> · Jorge Pérez Martínez</span>
+    <p>La información de esta web es divulgativa y no constituye asesoramiento legal, fiscal ni de inversión.</p>
+  </div>
+</footer>
+
+<a href="#valoracion" class="btn float" id="float">Valora tu empresa →</a>
+
+<script>
+const $=id=>document.getElementById(id);
+/* ticker */
+const terms=["VALORACIÓN","DCF","COMPARABLES","TEASER","PITCH","DUE DILIGENCE","NEGOCIACIÓN","TARGETS","SINERGIAS","CIERRE","COMPRA","VENTA"];
+const h=terms.map(x=>`<span><b>▲</b>${x}</span>`).join('');
+$('ticker').innerHTML=h+h;
+/* reveal + counters */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);if(e.target.querySelector('[data-count]'))count(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal,.step').forEach(el=>io.observe(el));
+function count(root){root.querySelectorAll('[data-count]').forEach(el=>{const end=+el.dataset.count,suf=el.dataset.suf||'';let s=null;const tick=ts=>{if(!s)s=ts;const p=Math.min((ts-s)/1400,1);el.textContent=Math.round(end*(1-Math.pow(1-p,3)))+suf;if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
+/* tabs */
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('.tabpanel').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.t));
+}));
+/* valuation */
+const SECT={tech:[8,11,14,'Tecnología / SaaS'],serv:[5,6.5,8,'Servicios profesionales'],ind:[5,6.5,8,'Industria y manufactura'],dist:[4,5.5,7,'Distribución y retail'],salud:[7,9,11,'Salud y bienestar'],inm:[8,10,12,'Inmobiliario y construcción'],otro:[5,6.5,8,'Otro']};
+const fmt=v=>v>=1000?(v/1000).toLocaleString('es-ES',{maximumFractionDigits:2})+' B€':v.toLocaleString('es-ES',{maximumFractionDigits:1})+' M€';
+let V={};
+function calc(){
+  const s=SECT[$('sector').value],rev=+$('rev').value,mar=+$('mar').value,gro=+$('gro').value,debt=+$('debt').value;
+  $('o-rev').textContent=fmt(rev);$('o-mar').textContent=mar+'%';$('o-gro').textContent=(gro>0?'+':'')+gro+'%';$('o-debt').textContent=fmt(debt);
+  const ebitda=rev*mar/100;
+  const adj=Math.max(-1,Math.min(2.5,(gro-5)*0.1))+(ebitda<2?-1:0);
+  const m=[s[0],s[1],s[2]].map(x=>Math.max(2,x+adj));
+  const ev=m.map(x=>x*ebitda),eq=ev.map(x=>Math.max(x-debt,0));
+  $('r-mid').textContent=fmt(eq[1]);
+  $('r-rng').textContent='Rango: '+fmt(eq[0])+' – '+fmt(eq[2]);
+  $('r-ebitda').textContent=fmt(ebitda);$('r-mult').textContent=m[1].toFixed(1)+'x';$('r-ev').textContent=fmt(ev[1]);$('r-debt').textContent=fmt(debt);
+  const max=Math.max(eq[2]*1.15,0.01),pc=v=>(v/max*100);
+  $('fill').style.left=pc(eq[0])+'%';$('fill').style.width=Math.max(pc(eq[2])-pc(eq[0]),1)+'%';
+  $('midm').style.left=pc(eq[1])+'%';
+  $('t-lo').style.left=pc(eq[0])+'%';$('t-lo').textContent=fmt(eq[0]);
+  $('t-hi').style.left=pc(eq[2])+'%';$('t-hi').textContent=fmt(eq[2]);
+  V={s:s[3],rev,mar,gro,debt,ebitda,m,eq};
+}
+['sector','rev','mar','gro','debt'].forEach(id=>$(id).addEventListener('input',calc));calc();
+function mailtoHref(n,m,g){
+  const body=['Hola Jorge,','',(n?'Soy '+n+'. ':'')+g+'.','',
+   'Datos que he introducido en la calculadora:','- Sector: '+V.s,'- Ingresos anuales: '+fmt(V.rev),'- Margen EBITDA: '+V.mar+'%','- Crecimiento anual: '+V.gro+'%','- Deuda financiera neta: '+fmt(V.debt),'',
+   'Resultado orientativo: '+fmt(V.eq[1])+' (rango '+fmt(V.eq[0])+' – '+fmt(V.eq[2])+')','',
+   m?'Mi email de contacto: '+m:'','','Gracias.'].join('\n');
+  return 'mailto:jorgeperezbmm@gmail.com?subject='+encodeURIComponent('Valoración orientativa · '+V.s)+'&body='+encodeURIComponent(body);
+}
+$('lead').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if($('l-honey').value)return;
+  const n=$('l-name').value.trim(),m=$('l-mail').value.trim(),g=$('l-goal').value;
+  const st=$('l-status'),btn=e.target.querySelector('button');
+  btn.disabled=true;btn.textContent='Enviando…';st.style.color='';st.textContent='';
+  try{
+    const r=await fetch('https://formsubmit.co/ajax/jorgeperezbmm@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({_subject:'Nuevo contacto web M&A · '+V.s,_template:'table',_captcha:'false',name:n,email:m,objetivo:g,sector:V.s,ingresos:fmt(V.rev),margen_ebitda:V.mar+'%',crecimiento:V.gro+'%',deuda_neta:fmt(V.debt),valoracion_orientativa:fmt(V.eq[1]),rango:fmt(V.eq[0])+' – '+fmt(V.eq[2])})});
+    const j=await r.json();
+    if(!r.ok||j.success===false||j.success==='false')throw new Error('fail');
+    st.style.color='#1a7f45';st.textContent='✓ Recibido. Te escribo en breve a '+m+'.';
+    e.target.reset();
+  }catch(_){
+    st.innerHTML='No se ha podido enviar. <a href="'+mailtoHref(n,m,g)+'" style="color:var(--blue);text-decoration:underline">Envíalo por correo</a> o escríbeme a jorgeperezbmm@gmail.com.';
+  }finally{btn.disabled=false;btn.textContent='Pedir mi valoración →'}
+});
+/* floating CTA */
+const fl=$('float'),vs=$('valoracion'),ct=$('contacto');
+function chk(){const y=scrollY,r=vs.getBoundingClientRect(),c=ct.getBoundingClientRect(),vh=innerHeight;
+  const inVal=r.top<vh*.6&&r.bottom>vh*.2,inCta=c.top<vh*.8;
+  fl.classList.toggle('show',y>vh*.7&&!inVal&&!inCta)}
+addEventListener('scroll',chk,{passive:true});chk();
+</script>
+</body>
+</html>
