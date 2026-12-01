@@ -441,6 +441,9 @@ function calc(){
   V={s:s[3],rev,mar,gro,debt,ebitda,m,eq};
 }
 ['sector','rev','mar','gro','debt'].forEach(id=>$(id).addEventListener('input',calc));calc();
+/* Supabase: clave pública (anon). Solo permite INSERT en la tabla contactos (RLS). */
+const SB_URL='https://wvccfkytnxmhqyhidkfr.supabase.co/rest/v1/contactos';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind2Y2Nma3l0bnhtaHF5aGlka2ZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMjU5MzQsImV4cCI6MjExMTcwMTkzNH0.fr3u8vuDNz-O-WfUL3sX1g69hD8nN3h2uF2KZwgZAG8';
 function mailtoHref(n,m,g){
   const body=['Hola Jorge,','',(n?'Soy '+n+'. ':'')+g+'.','',
    'Datos que he introducido en la calculadora:','- Sector: '+V.s,'- Ingresos anuales: '+fmt(V.rev),'- Margen EBITDA: '+V.mar+'%','- Crecimiento anual: '+V.gro+'%','- Deuda financiera neta: '+fmt(V.debt),'',
@@ -455,10 +458,15 @@ $('lead').addEventListener('submit',async e=>{
   const st=$('l-status'),btn=e.target.querySelector('button');
   btn.disabled=true;btn.textContent='Enviando…';st.style.color='';st.textContent='';
   try{
-    const r=await fetch('https://formsubmit.co/ajax/jorgeperezbmm@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify({_subject:'Nuevo contacto web M&A · '+V.s,_template:'table',_captcha:'false',name:n,email:m,objetivo:g,sector:V.s,ingresos:fmt(V.rev),margen_ebitda:V.mar+'%',crecimiento:V.gro+'%',deuda_neta:fmt(V.debt),valoracion_orientativa:fmt(V.eq[1]),rango:fmt(V.eq[0])+' – '+fmt(V.eq[2])})});
-    const j=await r.json();
-    if(!r.ok||j.success===false||j.success==='false')throw new Error('fail');
+    const rango=fmt(V.eq[0])+' – '+fmt(V.eq[2]);
+    const saveDb=fetch(SB_URL,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+      body:JSON.stringify({nombre:n,email:m,objetivo:g,sector:V.s,ingresos_meur:V.rev,margen_ebitda_pct:V.mar,crecimiento_pct:V.gro,deuda_neta_meur:V.debt,valoracion_orientativa:fmt(V.eq[1]),rango:rango})
+    }).then(r=>{if(!r.ok)throw new Error('db')});
+    const sendMail=fetch('https://formsubmit.co/ajax/jorgeperezbmm@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify({_subject:'Nuevo contacto web M&A · '+V.s,_template:'table',_captcha:'false',name:n,email:m,objetivo:g,sector:V.s,ingresos:fmt(V.rev),margen_ebitda:V.mar+'%',crecimiento:V.gro+'%',deuda_neta:fmt(V.debt),valoracion_orientativa:fmt(V.eq[1]),rango:rango})
+    }).then(async r=>{const j=await r.json();if(!r.ok||j.success===false||j.success==='false')throw new Error('mail')});
+    const res=await Promise.allSettled([saveDb,sendMail]);
+    if(res.every(x=>x.status!=='fulfilled'))throw new Error('fail');
     st.style.color='#1a7f45';st.textContent='✓ Recibido. Te escribo en breve a '+m+'.';
     e.target.reset();
   }catch(_){
