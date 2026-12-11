@@ -767,7 +767,7 @@ try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY);}catch(e){
 function accountCard(){
   if(!sb)return `<div class="card acc"><b>👤 Cuenta</b><div class="note">No se ha podido cargar el servicio de cuentas. Recarga la página.</div></div>`;
   if(user)return `<div class="card acc"><b>👤 Tu cuenta</b><div class="note">Sesión iniciada como <b>${esc(user.email)}</b>.<br>${esc(syncMsg||"Tu huerto se guarda solo en la nube.")}</div><div class="mrow"><button class="btn sm" data-auth="logout">Cerrar sesión</button></div></div>`;
-  return `<div class="card acc"><b>👤 Cuenta</b><div class="note">Crea una cuenta para guardar tu huerto en la nube y abrirlo desde cualquier móvil. Te enviaremos un email para confirmar.</div>
+  return `<div class="card acc"><b>👤 Cuenta</b><div class="note">Crea una cuenta para guardar tu huerto en la nube y abrirlo desde cualquier móvil. Te enviaremos un email para confirmar. <b>Si no lo ves en un minuto, mira en Spam o Promociones</b> y pulsa "No es spam".</div>
   <label class="f" for="aem">Email</label><input type="email" id="aem" autocomplete="email" style="width:100%;border:2px solid #b7e4c0;border-radius:12px;padding:7px 10px;font-size:15px">
   <label class="f" for="apw">Contraseña (mínimo 8 caracteres)</label><input type="password" id="apw" autocomplete="current-password" style="width:100%;border:2px solid #b7e4c0;border-radius:12px;padding:7px 10px;font-size:15px">
   <div class="r2" style="margin-top:8px"><button class="btn pri" data-auth="login">Entrar</button><button class="btn" data-auth="signup">Crear cuenta</button></div>${syncMsg?`<div class="note">${esc(syncMsg)}</div>`:""}</div>`;
@@ -803,7 +803,7 @@ async function authDo(act){
     const {data,error}=await sb.auth.signUp({email:em.trim(),password:pw,options:{emailRedirectTo:location.origin+location.pathname}});
     if(error){toast(error.message);return true;}
     if(data.session){user=data.user;await cloudLoad();}
-    else{syncMsg="Te hemos enviado un email a "+em.trim()+". Pulsa el enlace para confirmar y vuelve para entrar.";render();toast("Revisa tu correo para confirmar.");}
+    else{syncMsg="Te hemos enviado un email a "+em.trim()+". Si no lo ves, mira en Spam o Promociones y pulsa No es spam. Después pulsa el enlace para confirmar y vuelve para entrar.";render();toast("Revisa tu correo (y la carpeta Spam) para confirmar.");}
     return;
   }
   const {data,error}=await sb.auth.signInWithPassword({email:em.trim(),password:pw});
