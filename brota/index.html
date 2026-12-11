@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brota: el tracker de tu huerto</title>
+<meta name="claude:search" content="Tracker de huerto urbano con plano a escala y red social. Dibujas tu terraza, balcón o huerto con bancales y macetas arrastrables, apuntas tus plantas, riegos y el análisis de la tierra (pH, hierro, potasio, sal), y ves el huerto y la actividad de tus amigos: cosechas, siembras, me gusta y comentarios. Plantas redondas con carita, fondo verde, estilo tierno.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#1d4d2e;--g1:#2f9e5b;--g2:#6fcf7f;--card:rgba(255,255,255,.9)}
+html,body{margin:0}
+body{font-family:"Fredoka","Nunito","Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:linear-gradient(#d3f5c4,#a6e6a0 55%,#84d390);min-height:100vh;padding-bottom:96px}
+button,input,select,textarea{font-family:inherit;color:inherit}
+#app{max-width:520px;margin:0 auto;padding:12px 12px 0}
+h1,h2,h3{margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.logo{font-size:28px;font-weight:700;color:#14532d;display:flex;align-items:center;gap:6px}
+.pill{background:var(--card);border-radius:999px;padding:5px 12px;font-weight:600;font-size:14px;box-shadow:0 3px 0 rgba(20,83,45,.12);white-space:nowrap}
+.card{background:var(--card);border-radius:22px;padding:12px;margin-bottom:10px;box-shadow:0 4px 0 rgba(20,83,45,.12)}
+.banner{background:#fff6d6;border:2px dashed #e0b73a;border-radius:18px;padding:10px 12px;margin-bottom:10px;font-size:14px;line-height:1.3}
+.banner button{margin-top:6px}
+.btn{border:0;background:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer;box-shadow:0 3px 0 rgba(20,83,45,.15)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(20,83,45,.15)}
+.btn.pri{background:var(--g1);color:#fff}
+.btn.warn{background:#ffe1d6;color:#8a2a10}
+.btn.sm{padding:4px 10px;font-size:13px}
+.wlabel{font-size:13px;font-weight:600;margin:2px 4px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:3px 2px 8px}
+.chip{flex:0 0 auto;border:3px solid #fff;background:rgba(255,255,255,.55);border-radius:999px;padding:5px 11px;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip.on{background:#fff;border-color:var(--g1);box-shadow:0 3px 0 rgba(20,83,45,.2)}
+.plan-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.plan-top b{font-size:17px}.plan-top small{opacity:.8;font-size:13px}
+#plan{width:100%;height:auto;display:block;border-radius:16px;user-select:none;-webkit-user-select:none}
+[data-bedg]{cursor:grab;touch-action:none}
+.legend{font-size:12.5px;opacity:.85;margin:6px 2px 0}
+.sum{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.sum span{background:var(--card);border-radius:99px;padding:4px 12px;font-weight:600;font-size:13.5px}
+.bedrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:#fff;border-radius:16px;padding:9px 12px;margin-bottom:7px;cursor:pointer;box-shadow:0 3px 0 rgba(20,83,45,.1)}
+.bedrow b{display:block;font-size:15.5px}.bedrow small{opacity:.8;font-size:12.5px}
+.bedrow .dot{margin-left:auto;background:#ff7b54;color:#fff;border-radius:99px;min-width:24px;height:24px;display:grid;place-items:center;font-weight:700;font-size:13px}
+.task{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:18px;padding:10px 12px;margin-bottom:8px;box-shadow:0 3px 0 rgba(20,83,45,.1)}
+.task.late{border-left:6px solid #ff7b54}
+.task .ti{font-size:26px;flex:0 0 32px;text-align:center}
+.task .tx{flex:1;font-size:14.5px;line-height:1.3}
+.task .tx small{display:block;opacity:.75;font-size:12.5px;margin-top:2px}
+.empty{text-align:center;padding:18px 10px;font-size:15px;line-height:1.35}
+.day{font-weight:700;font-size:14px;margin:12px 4px 5px;opacity:.9}
+.log{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:14px;padding:7px 10px;margin-bottom:5px;font-size:14px}
+.log .li{flex:0 0 26px;text-align:center;font-size:20px}
+.log small{opacity:.75;display:block;font-size:12.5px}
+label.f{display:block;font-weight:600;font-size:13.5px;margin:8px 0 3px}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:2px solid #b7e4c0;background:#fff;border-radius:12px;padding:7px 10px;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--g1)}
+textarea{min-height:64px;resize:vertical}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid #bfe7c4;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 2px calc(8px + env(safe-area-inset-bottom));z-index:10}
+.tab{border:0;background:none;font-weight:600;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0;cursor:pointer;border-radius:14px;position:relative;opacity:.75}
+.tab span{font-size:23px;line-height:1.1}
+.tab.on{background:#e3f7dd;opacity:1}
+.tab i{position:absolute;top:0;right:22%;background:#ff7b54;color:#fff;font-style:normal;border-radius:99px;min-width:19px;height:19px;font-size:11.5px;display:grid;place-items:center;font-weight:700}
+#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-90px);background:#14532d;color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;font-size:14.5px;z-index:40;transition:transform .3s;max-width:92vw;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#toast.show{transform:translate(-50%,0)}
+.sheet-bg{position:fixed;inset:0;background:rgba(10,50,25,.5);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#f4fff0;width:100%;max-width:520px;border-radius:28px 28px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.sheet h2{font-size:21px;margin-bottom:2px}
+.sub{margin:0 0 10px;font-size:14px;opacity:.9}
+.title-in{font-size:21px;font-weight:700;border:2px dashed transparent;background:transparent;padding:2px 6px;border-radius:10px;width:100%}
+.title-in:focus{border-color:#b7e4c0;background:#fff;outline:none}
+.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:3px solid #fff;background:#fff;border-radius:18px;padding:8px 10px;margin-bottom:7px;cursor:pointer;box-shadow:0 3px 0 rgba(20,83,45,.1)}
+.opt .ot{flex:1;font-size:13.5px;line-height:1.25}.opt .ot b{display:block;font-size:15.5px}
+.opt .ico{flex:0 0 44px;font-size:30px;text-align:center}
+.star{display:inline-block;background:#d4f5c4;color:#1f6b2e;border-radius:99px;padding:1px 8px;font-weight:700;font-size:12px}
+.arow{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:14px;padding:7px 10px;margin-bottom:6px}
+.arow .ai{font-size:22px;flex:0 0 28px;text-align:center}
+.arow .at{flex:1;font-size:14px;line-height:1.25}.arow small{font-size:12.5px;opacity:.85}
+.st{border-radius:99px;padding:2px 9px;font-weight:700;font-size:12px;white-space:nowrap}
+.s0{background:#d4f5c4;color:#1f6b2e}.s1{background:#fff0c0;color:#7a5600}.s2{background:#ffd9cf;color:#9a2f12}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+.act{border:0;background:#fff;border-radius:16px;padding:9px 2px;font-weight:600;font-size:13px;cursor:pointer;box-shadow:0 3px 0 rgba(20,83,45,.12);display:flex;flex-direction:column;align-items:center;gap:2px}
+.act span{font-size:24px}
+.prog{height:12px;background:#dfeee0;border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.prog div{height:100%;background:linear-gradient(90deg,#7bc043,#2f9e5b);border-radius:99px}
+.mrow{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.cp{font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 9px;background:#eef2ee}
+.cp.ok{background:#d4f5c4;color:#1f6b2e}.cp.warn{background:#fff0c0;color:#7a5600}.cp.bad{background:#ffd9cf;color:#9a2f12}
+.hr{height:2px;background:#dcefd8;border-radius:2px;margin:12px 0}
+.plant-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:#fff;border-radius:16px;padding:6px 10px;margin-bottom:6px;cursor:pointer;box-shadow:0 3px 0 rgba(20,83,45,.1)}
+.plant-row .pt{flex:1;font-size:13px;line-height:1.25}.plant-row .pt b{font-size:15px;display:block}
+.mood{font-weight:600;font-size:12px;border-radius:99px;padding:2px 8px;background:#eef9e6;white-space:nowrap}
+.close{width:100%;border:0;background:#fff;border-radius:16px;padding:10px;font-weight:700;font-size:15px;cursor:pointer;margin-top:8px}
+.note{font-size:13px;line-height:1.35;background:#eef9e6;border-radius:14px;padding:8px 10px;margin:8px 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.6);border-radius:999px;padding:4px;margin-bottom:10px}
+.seg button{border:0;background:none;border-radius:999px;padding:8px;font-weight:700;font-size:14.5px;cursor:pointer}
+.seg button.on{background:#fff;box-shadow:0 3px 0 rgba(20,83,45,.15);color:var(--g1)}
+.post{background:#fff;border-radius:20px;padding:12px;margin-bottom:10px;box-shadow:0 3px 0 rgba(20,83,45,.1)}
+.ph{display:flex;align-items:center;gap:10px}.ph small{display:block;opacity:.75;font-size:12.5px}
+.post p{margin:8px 0;font-size:15px;line-height:1.35}
+.pa{display:flex;gap:8px}
+.pa button{border:0;background:#eef9e6;border-radius:99px;padding:5px 12px;font-weight:700;font-size:13.5px;cursor:pointer}
+.pa button.on{background:#ffd9df;color:#b3263d}
+.pbody{display:flex;gap:10px;align-items:center}
+.person{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:8px 10px;margin-bottom:8px;box-shadow:0 3px 0 rgba(20,83,45,.1)}
+.person .pt{flex:1;font-size:13px;line-height:1.25}.person .pt b{font-size:15.5px;display:block}
+.person .bt{display:flex;flex-direction:column;gap:4px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;margin:8px 0}
+.chk input{width:20px;height:20px;accent-color:var(--g1)}
+.cm{background:#f1f9ee;border-radius:12px;padding:6px 10px;margin-bottom:5px;font-size:14px}
+.cm b{font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ===================== utilidades ===================== */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=n=>String(n).replace(".",",");
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad2=n=>String(n).padStart(2,"0");
+const fmtD=d=>d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
+const todayStr=()=>fmtD(new Date());
+const parse=s=>new Date(s+"T12:00:00");
+const dayDiff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return fmtD(d);};
+const fmtDate=s=>parse(s).toLocaleDateString("es-ES",{day:"numeric",month:"short"});
+const MONTHS=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const ago=n=>n===0?"hoy":n===1?"ayer":"hace "+n+" días";
+
+/* ===================== catálogo ===================== */
+const SPECIES={
+  tomate:{name:"Tomate",emoji:"🍅",col:"#f0483e",water:2,harvest:90,cold:true,heat:false,ph:[6,6.8],k:50,fe:40,salt:30,sun:8,sow:[3,4,5],
+    prune:"Quita los chupones (brotes que salen entre el tallo y las ramas) y las hojas amarillas o tocando el suelo. Corta con tijeras limpias y por la mañana."},
+  lechuga:{name:"Lechuga",emoji:"🥬",col:"#86dc78",water:2,harvest:60,cold:false,heat:true,ph:[6,7],k:35,fe:35,salt:25,sun:5,sow:[2,3,4,9,10],
+    prune:"Corta solo las hojas exteriores dañadas o amarillas. Si empieza a espigarse (tallo central alto), cosecha ya: con calor se amarga."},
+  albahaca:{name:"Albahaca",emoji:"🌿",col:"#4ccf63",water:2,harvest:45,cold:true,heat:false,ph:[6,7.5],k:35,fe:35,salt:35,sun:7,sow:[4,5,6],
+    prune:"Pellizca las puntas justo encima de un par de hojas para que ramifique, y quita las flores para que no pierda sabor."},
+  pimiento:{name:"Pimiento",emoji:"🫑",col:"#ff7a3d",water:3,harvest:90,cold:true,heat:false,ph:[6,7],k:45,fe:40,salt:30,sun:8,sow:[3,4,5],
+    prune:"Quita las hojas amarillas y la primera flor para que la planta engorde antes. Retira ramas que se crucen en el centro."},
+  fresa:{name:"Fresa",emoji:"🍓",col:"#ff4d5e",water:3,harvest:120,cold:false,heat:true,ph:[5.5,6.5],k:50,fe:55,salt:20,sun:7,sow:[2,3,9,10],
+    prune:"Quita las hojas secas y los estolones (tallos largos rastreros) si quieres más fruto. Deja 2 o 3 hojas sanas por mata."},
+  calabacin:{name:"Calabacín",emoji:"🥒",col:"#7bc043",water:3,harvest:60,cold:true,heat:false,ph:[6,7.5],k:45,fe:35,salt:35,sun:8,sow:[4,5,6],
+    prune:"Quita las hojas viejas de abajo para que circule el aire y evites el oídio (polvo blanco). Cosecha pequeño para que siga produciendo."},
+  zanahoria:{name:"Zanahoria",emoji:"🥕",col:"#ff8c2b",water:3,harvest:90,cold:false,heat:false,ph:[6,7],k:40,fe:35,salt:25,sun:6,sow:[2,3,8,9],
+    prune:"No se poda. Aclara las plántulas dejando unos 5 cm entre ellas y quita las hojas amarillas del exterior."},
+  romero:{name:"Romero",emoji:"🌱",col:"#5b8f6a",water:8,harvest:0,cold:false,heat:false,ph:[6,7.8],k:25,fe:25,salt:40,sun:7,sow:[3,4,9,10],
+    prune:"Poda ligera tras la floración: recorta un tercio de las ramas, nunca la madera vieja sin hojas."}
+};
+const SOILS={
+  normal:{name:"Tierra de huerto",hold:1,ph:6.8,n:55,fe:60,k:55,salt:15,color:"#7b4f2d"},
+  compost:{name:"Compost / sustrato rico",hold:1.2,ph:6.5,n:85,fe:70,k:80,salt:10,color:"#47301d"},
+  arenosa:{name:"Tierra arenosa",hold:.7,ph:6.0,n:30,fe:30,k:30,salt:20,color:"#d9c28f"},
+  arcilla:{name:"Tierra arcillosa",hold:1.3,ph:7.8,n:50,fe:80,k:70,salt:25,color:"#b0623f"}
+};
+const SUNS={sol:{n:"Sol directo (6 h o más)",i:"☀️"},semi:{n:"Semisombra (3 a 6 h)",i:"⛅"},sombra:{n:"Sombra (menos de 3 h)",i:"☁️"}};
+const CITIES={
+  valencia:{name:"Valencia",lat:39.47,lon:-.38,sea:3,sun:9.5,ph:1.2,salt:15,fe:-10,k:0,soil:"calizo y alcalino"},
+  madrid:{name:"Madrid",lat:40.42,lon:-3.70,sea:300,sun:9,ph:.2,salt:-8,fe:0,k:5,soil:"neutro, algo arcilloso"},
+  sevilla:{name:"Sevilla",lat:37.39,lon:-5.98,sea:90,sun:11,ph:.6,salt:0,fe:5,k:10,soil:"arcilloso y fértil"},
+  bilbao:{name:"Bilbao",lat:43.26,lon:-2.93,sea:12,sun:5.5,ph:-.9,salt:8,fe:10,k:-10,soil:"ácido y lluvioso"},
+  coruna:{name:"A Coruña",lat:43.37,lon:-8.40,sea:1,sun:6,ph:-1.1,salt:20,fe:15,k:-12,soil:"ácido, con mucha lluvia"},
+  barcelona:{name:"Barcelona",lat:41.39,lon:2.17,sea:2,sun:8.5,ph:.7,salt:12,fe:-4,k:0,soil:"calizo"},
+  murcia:{name:"Murcia",lat:37.99,lon:-1.13,sea:35,sun:10.5,ph:1.0,salt:18,fe:-12,k:8,soil:"calizo y salino"},
+  zaragoza:{name:"Zaragoza",lat:41.65,lon:-.89,sea:170,sun:9,ph:.9,salt:15,fe:-8,k:6,soil:"yesoso y salino"}
+};
+const WEATHER={
+  sol:{label:"Soleado",icon:"☀️"},lluvia:{label:"Lluvia",icon:"🌧️"},helada:{label:"Helada",icon:"❄️"},
+  calor:{label:"Calor",icon:"🔥"},nublado:{label:"Nublado",icon:"☁️"}
+};
+const MOODS={
+  happy:{t:"Contenta",i:"😊"},thirsty:{t:"Tiene sed",i:"💧"},sad:{t:"Pochita",i:"😢"},
+  cold:{t:"Tiene frío",i:"🥶"},hot:{t:"Tiene calor",i:"🥵"},drowned:{t:"Encharcada",i:"🫧"},salty:{t:"Mucha sal",i:"🧂"}
+};
+const KINDS={
+  bancal:{n:"Bancal",kind:"rect",w:2,h:1,ic:"🟫"},
+  jardinera:{n:"Jardinera",kind:"rect",w:1.2,h:.4,ic:"🪴"},
+  mesa:{n:"Mesa de cultivo",kind:"rect",w:1.2,h:.6,ic:"🧺"},
+  maceta:{n:"Maceta",kind:"round",w:.5,h:.5,ic:"🏺"}
+};
+const LEVEL=[["bajo",20],["medio",55],["alto",85]],SALTL=[["bajo",10],["medio",35],["alto",70]];
+const lvName=(v,salt)=>salt?(v<20?"bajo":v<50?"medio":"alto"):(v<35?"bajo":v<70?"medio":"alto");
+
+/* ===================== estado ===================== */
+const KEY="brota-tracker-v1";
+function newBed(kindId,name,x,y,o){const k=KINDS[kindId];return Object.assign({id:uid(),name:name||k.n,kind:k.kind,x:x,y:y,w:k.w,h:k.h,soil:"normal",sun:"sol",notes:"",measures:[],plants:[]},o||{});}
+function newPlant(type,planted,nick){return{id:uid(),type:type,nick:nick||"",planted:planted};}
+function sample(){
+  const t=todayStr(),d=n=>addDays(t,-n);
+  const b1=newBed("bancal","Bancal sur",.4,.4,{w:2.2,h:1,soil:"normal",sun:"sol",notes:"Lo preparé en octubre con compost.",
+    measures:[{date:d(12),ph:8.0,n:55,fe:55,k:55,salt:35,est:false}]});
+  b1.plants=[newPlant("tomate",d(48),"Tomate cherry"),newPlant("tomate",d(48),""),newPlant("albahaca",d(30),"")];
+  const b2=newBed("jardinera","Jardinera de lechugas",.4,2.2,{w:1.5,h:.5,soil:"arenosa",sun:"semi"});
+  b2.plants=[newPlant("lechuga",d(25),""),newPlant("lechuga",d(25),""),newPlant("lechuga",d(12),"")];
+  const b3=newBed("maceta","Maceta de fresas",3.5,.5,{w:.7,h:.7,soil:"compost",sun:"sol",
+    measures:[{date:d(40),ph:6.2,n:85,fe:55,k:20,salt:10,est:false}]});
+  b3.plants=[newPlant("fresa",d(70),""),newPlant("fresa",d(70),"")];
+  const b4=newBed("mesa","Mesa de cultivo",3.0,1.9,{w:1.4,h:.7,soil:"compost",sun:"sol"});
+  b4.plants=[newPlant("pimiento",d(35),""),newPlant("pimiento",d(35),""),newPlant("romero",d(200),"Romero viejo")];
+  const logs=[];
+  const L=(n,pl,b,type,note)=>logs.push({id:uid(),date:d(n),bed:b.id,plant:pl?pl.id:null,type:type,note:note||""});
+  b1.plants.slice(0,2).forEach(p=>L(4,p,b1,"riego"));L(1,b1.plants[2],b1,"riego");
+  b2.plants.forEach(p=>L(3,p,b2,"riego"));
+  b3.plants.forEach(p=>L(2,p,b3,"riego"));
+  b4.plants.slice(0,2).forEach(p=>L(5,p,b4,"riego"));L(6,b4.plants[2],b4,"riego");
+  L(12,null,b1,"medicion","pH 8,0 · N medio · Fe medio · K medio · sal medio");
+  L(30,b1.plants[2],b1,"siembra","Albahaca trasplantada");
+  L(48,b1.plants[0],b1,"siembra","Tomates trasplantados al bancal");
+  L(20,b1.plants[0],b1,"poda","Chupones y hojas de abajo");
+  return{garden:{name:"Mi terraza",w:5,h:3.5,floor:"terraza",sunSide:"S"},city:"valencia",weather:"sol",beds:[b1,b2,b3,b4],logs:logs,example:true};
+}
+function empty(){return{garden:{name:"Mi huerto",w:4,h:3,floor:"terraza",sunSide:"S"},city:"valencia",weather:"sol",beds:[],logs:[],example:false};}
+function load(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null;}catch(e){return null;}}
+function fix(o){o.social=o.social||{following:["lucia","marcos"],likes:{},comments:{},share:{who:"friends",soil:false,city:true}};return o;}
+let S=fix(load()||sample());
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const ui={view:"plan"};
+const bedById=id=>S.beds.find(b=>b.id===id);
+const plantName=p=>p.nick||SPECIES[p.type].name;
+const latest=b=>b.measures.length?b.measures[b.measures.length-1]:null;
+const curLoc=()=>CITIES[S.city]||CITIES.valencia;
+function addLog(o){S.logs.push(Object.assign({id:uid(),date:todayStr()},o));save();}
+function lastLog(pl,type){let best=null;for(const l of S.logs)if(l.plant===pl.id&&l.type===type&&(!best||l.date>=best.date))best=l;return best;}
+
+/* ===================== estado real de cada planta ===================== */
+function waterEvery(pl,bed){
+  let n=SPECIES[pl.type].water*SOILS[bed.soil].hold;
+  if(S.weather==="calor")n*=.7;if(S.weather==="helada")n*=1.3;
+  if(bed.sun==="sombra")n*=1.3;if(bed.kind==="round")n*=.85;
+  return Math.max(1,Math.round(n));
+}
+function waterState(pl,bed){
+  const lw=lastLog(pl,"riego"),since=dayDiff(lw?lw.date:pl.planted,todayStr()),e=waterEvery(pl,bed);
+  if(S.weather==="lluvia")return{k:"rain",since:since,e:e};
+  return{k:since>=e+1?"late":since>=e?"due":"ok",since:since,e:e};
+}
+function recentWaterings(pl){return S.logs.filter(l=>l.plant===pl.id&&l.type==="riego"&&dayDiff(l.date,todayStr())<=1).length;}
+function covered(pl,bed){return S.logs.some(l=>l.date===todayStr()&&l.key==="proteger"&&(l.plant===pl.id||(l.bed===bed.id&&!l.plant)));}
+const feEff=(ph,fe)=>fe*(ph>7.5?.55:ph>7?.8:1);
+const lvl3=(v,min)=>v>=min?0:v>=min*.7?1:2;
+function issues(pl,bed){
+  const m=latest(bed),sp=SPECIES[pl.type],out=[];
+  if(!m)return out;
+  const r=sp.ph;
+  if(m.ph<r[0]||m.ph>r[1]){
+    const d=m.ph<r[0]?r[0]-m.ph:m.ph-r[1],hi=m.ph>r[1];
+    out.push({key:"ph",lvl:d<=.5?1:2,msg:`pH ${num(m.ph.toFixed(1))} ${hi?"alto":"bajo"} para ${sp.name.toLowerCase()} (ideal ${num(r[0])} a ${num(r[1])})`,fix:hi?"Azufre o turba para bajar el pH":"Cal o cáscara de huevo triturada para subir el pH"});
+  }
+  const fe=feEff(m.ph,m.fe),fl=lvl3(fe,sp.fe);
+  if(fl>0)out.push({key:"fe",lvl:fl,msg:`Hierro útil bajo${m.ph>7.5?" (el pH alto lo bloquea)":""}`,fix:"Hierro quelatado"});
+  const kl=lvl3(m.k,sp.k);
+  if(kl>0)out.push({key:"k",lvl:kl,msg:"Falta potasio",fix:"Potasio (ceniza o cáscaras de plátano)"});
+  if(m.salt>sp.salt)out.push({key:"salt",lvl:m.salt<=sp.salt+10?1:2,msg:"Demasiada sal en la tierra",fix:"Lavar sales con riego abundante"});
+  if(m.n<35)out.push({key:"n",lvl:m.n<30?2:1,msg:"Nutrientes bajos",fix:"Abono o compost"});
+  return out;
+}
+function mood(pl,bed){
+  const sp=SPECIES[pl.type],w=S.weather;
+  if(w==="helada"&&sp.cold&&!covered(pl,bed))return"cold";
+  if(w==="calor"&&sp.heat&&!covered(pl,bed))return"hot";
+  const is=issues(pl,bed);
+  if(is.some(i=>i.key==="salt"&&i.lvl===2))return"salty";
+  if(recentWaterings(pl)>=3)return"drowned";
+  if(waterState(pl,bed).k==="late")return"thirsty";
+  if(is.some(i=>i.lvl===2)||is.some(i=>i.key==="fe"))return"sad";
+  return"happy";
+}
+function stageOf(pl){
+  const sp=SPECIES[pl.type],age=Math.max(0,dayDiff(pl.planted,todayStr()));
+  if(!sp.harvest)return{name:"Planta perenne",pct:null,age:age,ready:false};
+  const p=age/sp.harvest;
+  const name=p>=1?"Lista para cosechar":p>=.75?"Maduración":p>=.45?"Floración y desarrollo":p>=.2?"Crecimiento":"Plántula";
+  return{name:name,pct:Math.min(1,p),age:age,ready:p>=1};
+}
+function waterText(pl,bed){
+  const w=waterState(pl,bed);
+  if(w.k==="rain")return"Llueve hoy: no riegues";
+  if(w.k==="late")return`Sed: ${w.since} días sin regar`;
+  if(w.k==="due")return"Toca regar hoy";
+  return`Riego en ${w.e-w.since} ${w.e-w.since===1?"día":"días"}`;
+}
+
+/* ===================== tareas de hoy ===================== */
+function fixedAfter(b,key,m){return S.logs.some(l=>l.type==="trat"&&l.bed===b.id&&l.key===key&&m&&l.date>=m.date);}
+function tasks(){
+  const out=[],t=todayStr();
+  for(const b of S.beds){
+    const due=[];
+    for(const pl of b.plants){
+      const sp=SPECIES[pl.type],ws=waterState(pl,b);
+      if(ws.k==="due"||ws.k==="late")due.push({pl:pl,ws:ws});
+      if(stageOf(pl).ready)out.push({id:"h"+pl.id,ic:"🧺",txt:`${plantName(pl)} está lista para cosechar`,sub:b.name,btn:"Cosechar",act:"harvest",bed:b.id,pl:pl.id});
+      if(S.weather==="helada"&&sp.cold&&!covered(pl,b))out.push({id:"c"+pl.id,ic:"🧣",txt:`Cubre del frío: ${plantName(pl)}`,sub:`${b.name} · hiela hoy y no aguanta bajo cero`,btn:"Cubierta",act:"cover",bed:b.id,pl:pl.id,late:true});
+      if(S.weather==="calor"&&sp.heat&&!covered(pl,b))out.push({id:"s"+pl.id,ic:"⛱️",txt:`Dale sombra: ${plantName(pl)}`,sub:`${b.name} · calor fuerte, riega al atardecer`,btn:"Hecho",act:"cover",bed:b.id,pl:pl.id,late:true});
+    }
+    if(due.length)out.push({id:"w"+b.id,ic:"💧",txt:`Regar ${b.name}`,sub:due.map(d=>plantName(d.pl)).join(", "),btn:"Regado",act:"waterBed",bed:b.id,late:due.some(d=>d.ws.k==="late")});
+    const m=latest(b);
+    if(b.plants.length&&(!m||dayDiff(m.date,t)>30))out.push({id:"m"+b.id,ic:"🔬",txt:m?`Mide de nuevo la tierra de ${b.name}`:`Mide la tierra de ${b.name}`,sub:m?`Última medición ${ago(dayDiff(m.date,t))}`:"Todavía no tiene análisis",btn:"Medir",act:"measure",bed:b.id});
+    const seen={};
+    for(const pl of b.plants)for(const is of issues(pl,b)){const s=seen[is.key]=seen[is.key]||{is:is,names:[]};s.names.push(plantName(pl));if(is.lvl>s.is.lvl)s.is=is;}
+    for(const key in seen){if(fixedAfter(b,key,m))continue;const s=seen[key];
+      out.push({id:"f"+b.id+key,ic:"🧪",txt:`${b.name}: ${s.is.msg}`,sub:`Afecta a ${s.names.join(", ")}. Solución: ${s.is.fix}`,btn:"Ya lo he hecho",act:"fix",bed:b.id,key:key,fix:s.is.fix,late:s.is.lvl===2});}
+  }
+  out.sort((a,b)=>(b.late?1:0)-(a.late?1:0));
+  return out;
+}
+
+/* ===================== dibujo ===================== */
+const DARK="#3a2418";
+function dropSvg(x,y,s){return `<path d="M${x} ${y-s*1.5}Q${x+s} ${y} ${x} ${y+s*.8}Q${x-s} ${y} ${x} ${y-s*1.5}Z" fill="#59b7ff" stroke="#fff" stroke-width="1"/>`;}
+function flake(x,y,s){return `<path d="M${x-s} ${y}L${x+s} ${y}M${x} ${y-s}L${x} ${y+s}M${x-s*.7} ${y-s*.7}L${x+s*.7} ${y+s*.7}M${x-s*.7} ${y+s*.7}L${x+s*.7} ${y-s*.7}" stroke="#7cc8ff" stroke-width="2" stroke-linecap="round" fill="none"/>`;}
+function face(cx,cy,r,m){
+  const ex=r*.36,ey=cy-r*.1,er=r*.21,my=cy+r*.28,lw=Math.max(1.2,r*.07);
+  const eye=x=>`<circle cx="${x}" cy="${ey}" r="${er}" fill="#fff"/><circle cx="${x}" cy="${ey+er*.05}" r="${er*.58}" fill="${DARK}"/><circle cx="${x+er*.22}" cy="${ey-er*.2}" r="${er*.2}" fill="#fff"/>`;
+  const line=d=>`<path d="${d}" stroke="${DARK}" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  const worried=line(`M${cx-ex-er} ${ey-er*1.4}L${cx-ex+er} ${ey-er*1.9}`)+line(`M${cx+ex-er} ${ey-er*1.9}L${cx+ex+er} ${ey-er*1.4}`);
+  const cheeks=(c,o)=>`<ellipse cx="${cx-r*.6}" cy="${cy+r*.2}" rx="${r*.15}" ry="${r*.09}" fill="${c}" opacity="${o}"/><ellipse cx="${cx+r*.6}" cy="${cy+r*.2}" rx="${r*.15}" ry="${r*.09}" fill="${c}" opacity="${o}"/>`;
+  switch(m){
+    case"thirsty":return eye(cx-ex)+eye(cx+ex)+worried+cheeks("#ffb3c1",.5)+`<rect x="${cx-r*.17}" y="${my-r*.06}" width="${r*.34}" height="${r*.26}" rx="${r*.13}" fill="#7a2e2e"/><ellipse cx="${cx}" cy="${my+r*.17}" rx="${r*.1}" ry="${r*.06}" fill="#ff7b8a"/>`;
+    case"sad":return eye(cx-ex)+eye(cx+ex)+worried+cheeks("#ffb3c1",.4)+line(`M${cx-r*.2} ${my+r*.12}Q${cx} ${my-r*.1} ${cx+r*.2} ${my+r*.12}`)+dropSvg(cx-ex,ey+er*2,r*.1);
+    case"cold":return eye(cx-ex)+eye(cx+ex)+cheeks("#7cc8ff",.85)+line(`M${cx-r*.26} ${my}l${r*.1} ${-r*.08}l${r*.1} ${r*.16}l${r*.1} ${-r*.16}l${r*.1} ${r*.16}l${r*.06} ${-r*.08}`)+flake(cx-r*.85,cy-r*.55,r*.16);
+    case"hot":return line(`M${cx-ex-er*.8} ${ey-er}L${cx-ex+er*.6} ${ey}L${cx-ex-er*.8} ${ey+er}`)+line(`M${cx+ex+er*.8} ${ey-er}L${cx+ex-er*.6} ${ey}L${cx+ex+er*.8} ${ey+er}`)+cheeks("#ff5c5c",.8)+`<path d="M${cx-r*.22} ${my-r*.04}Q${cx} ${my+r*.4} ${cx+r*.22} ${my-r*.04}Z" fill="#7a2e2e"/><ellipse cx="${cx}" cy="${my+r*.17}" rx="${r*.1}" ry="${r*.06}" fill="#ff7b8a"/>`+dropSvg(cx+r*.85,cy-r*.35,r*.14);
+    case"salty":return line(`M${cx-ex-er} ${ey}L${cx-ex+er} ${ey}`)+line(`M${cx+ex-er} ${ey}L${cx+ex+er} ${ey}`)+cheeks("#c9d6df",.8)+line(`M${cx-r*.26} ${my+r*.05}q${r*.13} ${-r*.14} ${r*.26} 0t${r*.26} 0`)+`<ellipse cx="${cx+r*.05}" cy="${my+r*.2}" rx="${r*.09}" ry="${r*.06}" fill="#ff7b8a"/>`;
+    case"drowned":return eye(cx-ex)+eye(cx+ex)+cheeks("#a7e07a",.9)+`<circle cx="${cx}" cy="${my+r*.05}" r="${r*.1}" fill="none" stroke="${DARK}" stroke-width="${lw}"/><circle cx="${cx+r*.3}" cy="${my-r*.25}" r="${r*.09}" fill="#d8f0ff" stroke="#59b7ff"/>`;
+    default:return eye(cx-ex)+eye(cx+ex)+cheeks("#ff9aa2",.7)+`<path d="M${cx-r*.24} ${my-r*.02}Q${cx} ${my+r*.34} ${cx+r*.24} ${my-r*.02}Z" fill="#7a2e2e"/><ellipse cx="${cx}" cy="${my+r*.1}" rx="${r*.09}" ry="${r*.05}" fill="#ff8a98"/>`;
+  }
+}
+function token(pl,bed,cx,cy,r,showBadge,fm){
+  const sp=SPECIES[pl.type],m=fm||mood(pl,bed),br=Math.max(7,r*.42);
+  return `<g><ellipse cx="${cx}" cy="${cy+r*.98}" rx="${r*.8}" ry="${r*.16}" fill="#000" opacity=".16"/>
+  <circle cx="${cx}" cy="${cy}" r="${r}" fill="${sp.col}" stroke="#fff" stroke-width="${Math.max(1.2,r*.07)}"/>
+  <ellipse cx="${cx-r*.42}" cy="${cy-r*.52}" rx="${r*.22}" ry="${r*.11}" fill="#fff" opacity=".4" transform="rotate(-35 ${cx-r*.42} ${cy-r*.52})"/>
+  <path d="M${cx} ${cy-r}q${r*.1} ${-r*.5} ${r*.55} ${-r*.45}q${-r*.05} ${r*.5} ${-r*.55} ${r*.45}z" fill="#3f9b5a"/>
+  ${face(cx,cy+r*.1,r*.92,m)}
+  ${showBadge&&m!=="happy"?`<circle cx="${cx+r*.82}" cy="${cy-r*.72}" r="${br}" fill="#fff" stroke="#ff7b54" stroke-width="1.5"/><text x="${cx+r*.82}" y="${cy-r*.72+br*.38}" font-size="${Math.max(9,r*.55)}" text-anchor="middle">${MOODS[m].i}</text>`:""}</g>`;
+}
+function layout(bed){
+  const n=bed.plants.length;if(!n)return[];
+  const W=bed.w*100,H=(bed.kind==="round"?bed.w:bed.h)*100,pad=bed.kind==="round"?W*.16:9;
+  const iw=W-pad*2,ih=H-pad*2;
+  const cols=Math.min(n,Math.max(1,Math.round(Math.sqrt(n*iw/ih))));
+  const rows=Math.ceil(n/cols),cw=iw/cols,ch=ih/rows,r=clamp(Math.min(cw,ch)*.46,9,26);
+  return bed.plants.map((pl,i)=>{const c=i%cols,rw=Math.floor(i/cols),inRow=rw===rows-1?n-rw*cols:cols,off=(cols-inRow)*cw/2;return{pl:pl,x:pad+off+(c+.5)*cw,y:pad+(rw+.5)*ch,r:r};});
+}
+function planSvg(ro){
+  const g=S.garden,W=g.w*100,H=g.h*100,P=40;
+  const cnt={};if(!ro)tasks().forEach(t=>cnt[t.bed]=(cnt[t.bed]||0)+1);
+  const floor={hierba:["#a8e59a","#92d886"],terraza:["#ecdcc4","#d9c6a8"],tierra:["#cfa57a","#b98f63"]}[g.floor]||["#ecdcc4","#d9c6a8"];
+  let beds="";
+  for(const b of S.beds){
+    const w=b.w*100,h=(b.kind==="round"?b.w:b.h)*100,soil=SOILS[b.soil].color;
+    let shape;
+    if(b.kind==="round")shape=`<circle cx="${w/2}" cy="${w/2}" r="${w/2}" fill="#d9825b" stroke="#a85c3a" stroke-width="2"/><circle cx="${w/2}" cy="${w/2}" r="${w/2-6}" fill="${soil}"/>`;
+    else shape=`<rect width="${w}" height="${h}" rx="9" fill="#b5835a" stroke="#8c5f3b" stroke-width="2"/><rect x="6" y="6" width="${w-12}" height="${h-12}" rx="5" fill="${soil}"/>`;
+    const toks=layout(b).map(q=>token(q.pl,b,q.x,q.y,q.r,true)).join("");
+    const c=cnt[b.id];
+    beds+=`<g ${ro?"data-fbed":"data-bedg"}="${b.id}" transform="translate(${b.x*100} ${b.y*100})" role="button" tabindex="0" aria-label="${esc(b.name)}, ${b.plants.length} plantas">${shape}${toks}
+      <text x="0" y="-7" font-size="13" font-weight="700" fill="#14532d" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${SUNS[b.sun].i} ${esc(b.name)}</text>
+      ${c?`<circle cx="${w}" cy="0" r="11" fill="#ff7b54" stroke="#fff" stroke-width="2"/><text x="${w}" y="4.5" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">${c}</text>`:""}</g>`;
+  }
+  const sx={S:[W/2,H+30],N:[W/2,-18],E:[W+28,H/2],O:[-28,H/2]}[g.sunSide]||[W/2,H+30];
+  return `<svg id="${ro?"fplan":"plan"}" viewBox="${-P} ${-P} ${W+P*2} ${H+P*2}" role="img" aria-label="Plano del huerto ${esc(g.name)}, ${num(g.w)} por ${num(g.h)} metros">
+  <defs><pattern id="fl${ro?"r":""}" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="${floor[0]}"/><rect width="50" height="50" fill="${floor[1]}" opacity=".5"/><rect x="50" y="50" width="50" height="50" fill="${floor[1]}" opacity=".5"/></pattern></defs>
+  <rect x="-6" y="-6" width="${W+12}" height="${H+12}" rx="14" fill="#fff" opacity=".7"/>
+  <rect width="${W}" height="${H}" rx="8" fill="url(#fl${ro?"r":""})" stroke="#8b7355" stroke-width="3"/>
+  ${beds}
+  <text x="${sx[0]}" y="${sx[1]}" font-size="26" text-anchor="middle">☀️</text>
+  <text x="${W+34}" y="-14" font-size="13" font-weight="700" fill="#14532d" text-anchor="end">N ↑</text>
+  <path d="M0 ${H+22}h100" stroke="#14532d" stroke-width="3" stroke-linecap="round"/><text x="50" y="${H+36}" font-size="12" font-weight="700" fill="#14532d" text-anchor="middle">1 m</text>
+  </svg>`;
+}
+function miniToken(pl,bed){return `<svg viewBox="-30 -36 60 66" width="40" height="44" aria-hidden="true">${token(pl,bed,0,0,24,false)}</svg>`;}
+
+/* ===================== vistas ===================== */
+function head(){const n=S.beds.reduce((a,b)=>a+b.plants.length,0);return `<div class="top"><h1 class="logo">🌱 Brota</h1><span class="pill">${n} ${n===1?"planta":"plantas"}</span></div>`;}
+function weatherChips(){return `<div class="wlabel">Tiempo de hoy · en la app real llega de Open-Meteo</div><div class="chips" role="group" aria-label="Tiempo de hoy">${Object.keys(WEATHER).map(k=>`<button class="chip ${S.weather===k?"on":""}" data-weather="${k}" aria-pressed="${S.weather===k}">${WEATHER[k].icon} ${WEATHER[k].label}</button>`).join("")}</div>`;}
+function viewPlan(){
+  const g=S.garden,tk=tasks(),np=S.beds.reduce((a,b)=>a+b.plants.length,0);
+  return head()+
+  (S.example?`<div class="banner"><b>Este es un huerto de ejemplo.</b> Mueve los bancales, toca una planta y mira qué pasa. Cuando quieras, dibuja el tuyo.<br><button class="btn pri sm" data-reset="empty">Empezar el mío desde cero</button></div>`:"")+
+  weatherChips()+
+  `<div class="card"><div class="plan-top"><div><b>${esc(g.name)}</b> <small>${num(g.w)} × ${num(g.h)} m</small></div><button class="btn pri sm" data-addbed>＋ Añadir</button></div>
+  ${S.beds.length?"":`<div class="empty">Tu plano está vacío.<br>Pulsa <b>＋ Añadir</b> para colocar un bancal, una jardinera o una maceta.</div>`}
+  ${planSvg()}<p class="legend">Arrastra un elemento para colocarlo como lo tienes en casa. Tócalo para ver sus plantas y su tierra. El círculo naranja indica tareas pendientes.</p></div>
+  <div class="sum"><span>🪴 ${S.beds.length} ${S.beds.length===1?"elemento":"elementos"}</span><span>🌱 ${np} plantas</span><span>✅ ${tk.length} ${tk.length===1?"tarea":"tareas"} hoy</span></div>`+
+  S.beds.map(b=>{const c=tk.filter(t=>t.bed===b.id).length;return `<button class="bedrow" data-openbed="${b.id}"><span style="font-size:24px">${KINDS[b.kind==="round"?"maceta":"bancal"].ic}</span><span><b>${esc(b.name)}</b><small>${num(b.w)}${b.kind==="round"?"":" × "+num(b.h)} m · ${SOILS[b.soil].name} · ${b.plants.length} plantas</small></span>${c?`<span class="dot" aria-label="${c} tareas">${c}</span>`:""}</button>`;}).join("");
+}
+function viewHoy(){
+  const tk=tasks(),t=todayStr(),m=new Date().getMonth()+1;
+  const sow=Object.keys(SPECIES).filter(k=>SPECIES[k].sow.includes(m));
+  return head()+`<h2 style="font-size:20px;margin:4px 2px 2px">Hoy · ${parse(t).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})}</h2>`+
+  `<p class="sub" style="margin:0 2px 8px">${WEATHER[S.weather].icon} ${WEATHER[S.weather].label} en ${curLoc().name}${S.weather==="lluvia"?". Hoy llueve: no hace falta regar.":S.weather==="helada"?". Hiela: protege las plantas sensibles.":S.weather==="calor"?". Calor fuerte: riega al atardecer.":"."}</p>`+
+  (tk.length?tk.map(x=>`<div class="task ${x.late?"late":""}"><span class="ti" aria-hidden="true">${x.ic}</span><div class="tx"><b>${esc(x.txt)}</b><small>${esc(x.sub||"")}</small></div><button class="btn sm pri" data-task="${x.id}">${x.btn}</button></div>`).join(""):
+   `<div class="card empty">🎉 No tienes tareas pendientes.<br>${S.beds.length?"Tus plantas están al día.":"Añade bancales y plantas en el Plano para que te avise."}</div>`)+
+  `<div class="card"><b>Qué se puede sembrar en ${MONTHS[m-1]}</b><div class="mrow">${sow.map(k=>`<span class="cp ok">${SPECIES[k].emoji} ${SPECIES[k].name}</span>`).join("")||"Nada este mes."}</div></div>`;
+}
+const LOGI={riego:"💧",trat:"🧪",poda:"✂️",cosecha:"🧺",nota:"📝",medicion:"🔬",siembra:"🌱"};
+const LOGN={riego:"Riego",trat:"Tratamiento",poda:"Poda",cosecha:"Cosecha",nota:"Nota",medicion:"Medición de tierra",siembra:"Siembra"};
+function viewDiario(){
+  const logs=S.logs.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).slice(0,80);
+  let h=head()+`<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px"><h2 style="font-size:20px">Diario del huerto</h2><button class="btn pri sm" data-note="::">＋ Nota</button></div>`;
+  const harv={};S.logs.filter(l=>l.type==="cosecha"&&l.qty).forEach(l=>{const k=l.sp+"|"+l.unit;harv[k]=(harv[k]||0)+l.qty;});
+  const hk=Object.keys(harv);
+  if(hk.length)h+=`<div class="card"><b>🧺 Cosechado hasta ahora</b><div class="mrow">${hk.map(k=>{const[sp,u]=k.split("|"),v=harv[k];return `<span class="cp ok">${SPECIES[sp]?SPECIES[sp].emoji+" "+SPECIES[sp].name:sp}: ${u==="g"&&v>=1000?num((v/1000).toFixed(1))+" kg":num(v)+(u==="g"?" g":" uds")}</span>`;}).join("")}</div></div>`;
+  if(!logs.length)return h+`<div class="card empty">Aún no hay apuntes. Cada riego, poda o cosecha que registres aparecerá aquí.</div>`;
+  let day="";
+  for(const l of logs){
+    if(l.date!==day){day=l.date;const a=ago(dayDiff(day,todayStr()));h+=`<div class="day">${a==="hoy"?"Hoy":a==="ayer"?"Ayer":fmtDate(day)}</div>`;}
+    const b=bedById(l.bed),pl=b&&b.plants.find(p=>p.id===l.plant);
+    h+=`<div class="log"><span class="li" aria-hidden="true">${LOGI[l.type]||"📝"}</span><div><b>${LOGN[l.type]||l.type}${pl?": "+esc(plantName(pl)):""}</b>${l.qty?` · ${num(l.qty)} ${l.unit==="g"?"g":"uds"}`:""}<small>${b?esc(b.name)+(l.note?" · ":""):""}${esc(l.note||"")}</small></div></div>`;
+  }
+  return h;
+}
+function viewZona(){
+  const g=S.garden,L=curLoc();
+  return head()+`<h2 style="font-size:20px;margin:4px 2px 8px">Mi zona y mi huerto</h2>
+  <div class="card"><b>📍 Ubicación</b>
+   <label class="f" for="city">Ciudad</label><select id="city" data-city>${Object.keys(CITIES).map(k=>`<option value="${k}" ${k===S.city?"selected":""}>${CITIES[k].name}</option>`).join("")}</select>
+   <div class="mrow"><span class="cp">🌊 ${L.sea<2?"Junto al mar":"A "+L.sea+" km del mar"}</span><span class="cp">☀️ ${num(L.sun)} h de sol de media</span><span class="cp">🪨 Suelo ${L.soil}</span></div>
+   <button class="btn sm" data-geo>📍 Usar mi ubicación</button>
+   <div class="note">En la app real, tu ubicación llega del GPS. Con ella se consulta el tiempo, la lluvia y las horas de sol (Open-Meteo) y se estima el pH de tu zona (SoilGrids). En este prototipo eliges la ciudad a mano.</div></div>
+  <div class="card"><b>🗺️ Mi espacio</b>
+   <label class="f" for="gn">Nombre</label><input type="text" id="gn" data-g="name" value="${esc(g.name)}">
+   <div class="r2"><div><label class="f" for="gw">Ancho (m)</label><input type="number" id="gw" data-g="w" min="1" max="30" step=".1" value="${g.w}"></div><div><label class="f" for="gh">Largo (m)</label><input type="number" id="gh" data-g="h" min="1" max="30" step=".1" value="${g.h}"></div></div>
+   <div class="r2"><div><label class="f" for="gf">Suelo del espacio</label><select id="gf" data-g="floor"><option value="terraza" ${g.floor==="terraza"?"selected":""}>Terraza / baldosa</option><option value="hierba" ${g.floor==="hierba"?"selected":""}>Hierba</option><option value="tierra" ${g.floor==="tierra"?"selected":""}>Tierra</option></select></div>
+   <div><label class="f" for="gs">El sol entra por el</label><select id="gs" data-g="sunSide"><option value="S" ${g.sunSide==="S"?"selected":""}>Sur</option><option value="N" ${g.sunSide==="N"?"selected":""}>Norte</option><option value="E" ${g.sunSide==="E"?"selected":""}>Este</option><option value="O" ${g.sunSide==="O"?"selected":""}>Oeste</option></select></div></div></div>
+  <div class="card"><b>🔬 Qué datos pone cada cosa</b>
+   <div class="note">Tiempo, lluvia y horas de sol: automáticos (Open-Meteo). pH de tu zona: estimado (SoilGrids). Hierro, potasio, nitrógeno y sal: los apuntas tú con un kit de análisis, porque ninguna fuente pública los da para tu maceta. Riegos, podas y cosechas: los apuntas tú o los confirmas desde las tareas.</div>
+   <div class="note">En este prototipo todo se guarda solo en este navegador. En la app real se guarda en tu cuenta (Supabase) y Brota habla contigo con voz (ElevenLabs).</div></div>
+  <div class="card"><b>👥 Privacidad y amigos</b>
+   <label class="f" for="shw">Quién puede ver mi huerto</label><select id="shw" data-share="who"><option value="private" ${S.social.share.who==="private"?"selected":""}>🔒 Solo yo</option><option value="friends" ${S.social.share.who==="friends"?"selected":""}>👥 Mis amigos</option><option value="public" ${S.social.share.who==="public"?"selected":""}>🌍 Todo el mundo</option></select>
+   <label class="chk"><input type="checkbox" data-share="soil" ${S.social.share.soil?"checked":""}> Mostrar el análisis de mi tierra</label>
+   <label class="chk"><input type="checkbox" data-share="city" ${S.social.share.city?"checked":""}> Mostrar mi ciudad</label>
+   <div class="note">Nunca se comparte tu ubicación exacta, solo la ciudad si tú quieres. Tus notas y tu diario son siempre privados. Solo se publican las cosechas y siembras si tu huerto no es privado.</div></div>
+  <div class="card"><b>Datos del prototipo</b><div class="mrow"><button class="btn sm" data-reset="sample">Cargar huerto de ejemplo</button><button class="btn sm warn" data-reset="empty">Empezar vacío</button></div></div>`;
+}
+function render(){
+  const v=ui.view,n=tasks().length;
+  const html={plan:viewPlan,hoy:viewHoy,diario:viewDiario,amigos:viewAmigos,zona:viewZona}[v]();
+  const T=[["plan","🗺️","Plano"],["hoy","✅","Hoy"],["diario","📖","Diario"],["amigos","👥","Amigos"],["zona","📍","Zona"]];
+  document.getElementById("app").innerHTML=html+`<nav class="tabs" aria-label="Secciones">${T.map(t=>`<button class="tab ${v===t[0]?"on":""}" data-view="${t[0]}" aria-current="${v===t[0]}"><span aria-hidden="true">${t[1]}</span>${t[2]}${t[0]==="hoy"&&n?`<i aria-label="${n} tareas">${n}</i>`:""}</button>`).join("")}</nav>`;
+}
+
+/* ===================== hojas (modales) ===================== */
+let toastT;
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2400);}
+function sheet(html){document.getElementById("modal").innerHTML=`<div class="sheet-bg"><div class="sheet" role="dialog" aria-modal="true">${html}<button class="close">Cerrar</button></div></div>`;}
+function closeSheet(){document.getElementById("modal").innerHTML="";}
+const STAT=["✓ Bien","⚠ Justo","✖ Mal"];
+function arow(ic,lab,val,ideal,l,txt){return `<div class="arow"><span class="ai" aria-hidden="true">${ic}</span><div class="at"><b>${lab}${val?": "+val:""}</b>${ideal?` <small>(ideal: ${ideal})</small>`:""}<br><small>${txt}</small></div>${l==null?"":`<span class="st s${l}">${STAT[l]}</span>`}</div>`;}
+const LVI=l=>["✓","⚠","✖"][l];
+
+function openAddBed(){
+  sheet(`<h2>¿Qué quieres añadir al plano?</h2><p class="sub">Después ajustas el tamaño real y lo arrastras a su sitio.</p>`+
+  Object.keys(KINDS).map(k=>`<button class="opt" data-newbed="${k}"><span class="ico" aria-hidden="true">${KINDS[k].ic}</span><span class="ot"><b>${KINDS[k].n}</b>${KINDS[k].kind==="round"?"Redonda, "+num(KINDS[k].w)+" m de diámetro":"Rectangular, "+num(KINDS[k].w)+" × "+num(KINDS[k].h)+" m"} (medida inicial)</span></button>`).join(""));
+}
+function measureChips(b){
+  const m=latest(b);if(!m)return `<div class="note">Esta tierra todavía no está medida. Con un kit de análisis apunta el pH y los nutrientes y Brota te dirá qué le falta a cada planta.</div>`;
+  const worst=key=>Math.max(0,...b.plants.map(p=>{const i=issues(p,b).find(x=>x.key===key);return i?i.lvl:0;}));
+  const c=l=>["ok","warn","bad"][l];
+  let spark="";
+  if(b.measures.length>1){const arr=b.measures.slice(-6),mn=4,mx=9,w=120,h=30;const pts=arr.map((q,i)=>`${(i/(arr.length-1))*w},${h-((q.ph-mn)/(mx-mn))*h}`).join(" ");spark=`<svg viewBox="-4 -4 ${w+8} ${h+8}" width="130" height="38" role="img" aria-label="Evolución del pH"><polyline points="${pts}" fill="none" stroke="#2f9e5b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}
+  return `<div class="mrow"><span class="cp ${c(worst("ph"))}">pH ${num(m.ph.toFixed(1))} ${LVI(worst("ph"))}</span><span class="cp ${c(worst("n"))}">N ${lvName(m.n)} ${LVI(worst("n"))}</span><span class="cp ${c(worst("fe"))}">Hierro ${lvName(m.fe)} ${LVI(worst("fe"))}</span><span class="cp ${c(worst("k"))}">Potasio ${lvName(m.k)} ${LVI(worst("k"))}</span><span class="cp ${c(worst("salt"))}">Sal ${lvName(m.salt,true)} ${LVI(worst("salt"))}</span></div>
+  <small>Medido ${ago(dayDiff(m.date,todayStr()))}${m.est?" · estimado, no medido":""}</small> ${spark}`;
+}
+function openBed(id){
+  const b=bedById(id);if(!b)return;
+  const pl=b.plants.map(p=>{const m=mood(p,b),st=stageOf(p);
+    return `<button class="plant-row" data-openplant="${b.id}:${p.id}">${miniToken(p,b)}<span class="pt"><b>${esc(plantName(p))}</b>${SPECIES[p.type].name} · ${st.name}${st.pct!=null?` (${Math.round(st.pct*100)}%)`:""}<br>${waterText(p,b)}</span><span class="mood">${MOODS[m].i} ${MOODS[m].t}</span></button>`;}).join("");
+  sheet(`<input class="title-in" data-bf="name" data-b="${b.id}" value="${esc(b.name)}" aria-label="Nombre del elemento">
+  <p class="sub">${b.kind==="round"?"Maceta redonda":"Elemento rectangular"} en el plano</p>
+  <div class="r2"><div><label class="f" for="bw">${b.kind==="round"?"Diámetro (m)":"Ancho (m)"}</label><input id="bw" type="number" min=".2" max="20" step=".05" data-bf="w" data-b="${b.id}" value="${b.w}"></div>
+  ${b.kind==="round"?"":`<div><label class="f" for="bh">Largo (m)</label><input id="bh" type="number" min=".2" max="20" step=".05" data-bf="h" data-b="${b.id}" value="${b.h}"></div>`}</div>
+  <div class="r2"><div><label class="f" for="bs">Sol que recibe</label><select id="bs" data-bf="sun" data-b="${b.id}">${Object.keys(SUNS).map(k=>`<option value="${k}" ${b.sun===k?"selected":""}>${SUNS[k].i} ${SUNS[k].n}</option>`).join("")}</select></div>
+  <div><label class="f" for="bt">Tierra</label><select id="bt" data-bf="soil" data-b="${b.id}">${Object.keys(SOILS).map(k=>`<option value="${k}" ${b.soil===k?"selected":""}>${SOILS[k].name}</option>`).join("")}</select></div></div>
+  <div class="hr"></div>
+  <b>🔬 Análisis de la tierra</b>${measureChips(b)}
+  <div class="mrow"><button class="btn sm pri" data-measure="${b.id}">${latest(b)?"Nueva medición":"Apuntar medición"}</button>${latest(b)?`<button class="btn sm" data-analysis="${b.id}">Ver detalle</button>`:""}</div>
+  <div class="hr"></div>
+  <b>🌱 Plantas (${b.plants.length})</b><div style="margin-top:6px">${pl||`<div class="note">Todavía no hay plantas aquí.</div>`}</div>
+  <div class="mrow"><button class="btn sm pri" data-addplant="${b.id}">＋ Añadir planta</button>${b.plants.length?`<button class="btn sm" data-waterbed="${b.id}">💧 He regado todo</button>`:""}</div>
+  <label class="f" for="bn">Notas</label><textarea id="bn" data-bf="notes" data-b="${b.id}" placeholder="Qué abonaste, qué compraste, qué quieres plantar…">${esc(b.notes)}</textarea>
+  <div class="mrow" style="margin-top:10px"><button class="btn sm warn" data-delbed="${b.id}">🗑 Quitar del plano</button></div>`);
+}
+function openMeasure(bid){
+  const b=bedById(bid),m=latest(b)||{ph:6.8,n:55,fe:55,k:55,salt:10};
+  const sel=(id,arr,v)=>`<select id="${id}">${arr.map(a=>`<option value="${a[1]}" ${Math.abs(a[1]-v)<=17?"selected":""}>${a[0]}</option>`).join("")}</select>`;
+  sheet(`<h2>🔬 Medir la tierra de ${esc(b.name)}</h2><p class="sub">Usa un kit de análisis de suelo y apunta lo que marca.</p>
+  <label class="f" for="md">Fecha</label><input type="date" id="md" value="${todayStr()}" max="${todayStr()}">
+  <label class="f" for="mph">pH: <output id="mphv">${num(m.ph.toFixed(1))}</output> <small>(ácida menos de 6,5 · neutra 6,5 a 7,5 · alcalina más de 7,5)</small></label><input type="range" id="mph" min="4" max="9" step=".1" value="${m.ph}">
+  <div class="r2"><div><label class="f" for="mn">Nitrógeno (N)</label>${sel("mn",LEVEL,m.n)}</div><div><label class="f" for="mf">Hierro</label>${sel("mf",LEVEL,m.fe)}</div>
+  <div><label class="f" for="mk">Potasio (K)</label>${sel("mk",LEVEL,m.k)}</div><div><label class="f" for="ms">Salinidad</label>${sel("ms",SALTL,m.salt)}</div></div>
+  <input type="hidden" id="mest" value="0">
+  <div class="mrow" style="margin-top:12px"><button class="btn pri" data-savemeasure="${b.id}">Guardar medición</button><button class="btn sm" data-estimate="${b.id}">Rellenar con una estimación de mi zona</button></div>
+  <button class="btn sm" data-openbed="${b.id}" style="margin-top:6px">← Volver</button>`);
+}
+function estimate(bid){
+  const b=bedById(bid),s=SOILS[b.soil],L=curLoc(),f=b.soil==="compost"?.5:1;
+  const v={ph:clamp(+(s.ph+L.ph*f).toFixed(1),4,9.5),n:s.n,fe:clamp(s.fe+L.fe*f,0,100),k:clamp(s.k+L.k*f,0,100),salt:clamp(s.salt+L.salt*f,0,100)};
+  const near=(arr,x)=>arr.reduce((a,c)=>Math.abs(c[1]-x)<Math.abs(a[1]-x)?c:a)[1];
+  document.getElementById("mph").value=v.ph;document.getElementById("mphv").textContent=num(v.ph.toFixed(1));
+  document.getElementById("mn").value=near(LEVEL,v.n);document.getElementById("mf").value=near(LEVEL,v.fe);document.getElementById("mk").value=near(LEVEL,v.k);document.getElementById("ms").value=near(SALTL,v.salt);
+  document.getElementById("mest").value="1";toast("Estimación para "+L.name+". Mídela con un kit para que sea fiel.");
+}
+function saveMeasure(bid){
+  const b=bedById(bid),g=id=>document.getElementById(id).value;
+  const m={date:g("md")||todayStr(),ph:+(+g("mph")).toFixed(1),n:+g("mn"),fe:+g("mf"),k:+g("mk"),salt:+g("ms"),est:g("mest")==="1"};
+  b.measures.push(m);b.measures.sort((a,c)=>a.date<c.date?-1:a.date>c.date?1:0);
+  addLog({type:"medicion",bed:b.id,plant:null,date:m.date,note:`pH ${num(m.ph.toFixed(1))} · N ${lvName(m.n)} · Fe ${lvName(m.fe)} · K ${lvName(m.k)} · sal ${lvName(m.salt,true)}${m.est?" (estimado)":""}`});
+  save();render();openBed(bid);toast("Medición guardada. Brota ha actualizado el estado de tus plantas.");
+}
+function openAnalysis(bid){
+  const b=bedById(bid),m=latest(b);
+  let h=`<h2>🔬 Análisis: ${esc(b.name)}</h2><p class="sub">${SOILS[b.soil].name} · medido ${ago(dayDiff(m.date,todayStr()))}${m.est?" (estimado)":""}</p>`;
+  if(!b.plants.length)h+=arow("⚗️","pH",num(m.ph.toFixed(1)),"",null,"Añade plantas para ver si es adecuado.");
+  for(const t of [...new Set(b.plants.map(p=>p.type))]){
+    const sp=SPECIES[t],f=feEff(m.ph,m.fe),dph=m.ph<sp.ph[0]?sp.ph[0]-m.ph:m.ph>sp.ph[1]?m.ph-sp.ph[1]:0,phl=dph===0?0:dph<=.5?1:2;
+    h+=`<div class="day">${sp.emoji} ${sp.name}</div>`+
+    arow("⚗️","pH ("+(m.ph<6.3?"ácida":m.ph>7.4?"alcalina":"neutra")+")",num(m.ph.toFixed(1)),num(sp.ph[0])+" a "+num(sp.ph[1]),phl,"Con pH alto el hierro se bloquea.")+
+    arow("🔩","Hierro útil",lvName(f)+(m.ph>7.5?" (bloqueado en parte)":""),"más de "+lvName(sp.fe),lvl3(f,sp.fe),"Sin hierro: hojas amarillas con venas verdes.")+
+    arow("🍌","Potasio",lvName(m.k),"más de "+lvName(sp.k),lvl3(m.k,sp.k),"Frutos dulces y plantas fuertes.")+
+    arow("🧂","Sal",lvName(m.salt,true),"menos de "+lvName(sp.salt,true),m.salt<=sp.salt?0:m.salt<=sp.salt+10?1:2,curLoc().sea<=30?"Estás a "+curLoc().sea+" km del mar: la brisa deja sal.":"Poca sal esperable lejos del mar.");
+  }
+  h+=`<div class="day">Para todas</div>`+arow("🌱","Nitrógeno",lvName(m.n),"medio o alto",m.n<30?2:m.n<45?1:0,"Se gasta al crecer. Abono o compost lo repone.");
+  sheet(h+`<button class="btn sm" data-openbed="${b.id}">← Volver</button>`);
+}
+function openAddPlant(bid){
+  const b=bedById(bid);
+  sheet(`<h2>¿Qué has plantado en ${esc(b.name)}?</h2><p class="sub">Elige la especie y la fecha en que la sembraste o trasplantaste.</p>
+  <label class="f" for="pd">Fecha de siembra</label><input type="date" id="pd" value="${todayStr()}" max="${todayStr()}">
+  <label class="f" for="pn">Apodo (opcional)</label><input type="text" id="pn" placeholder="Ej.: Tomate cherry" maxlength="30"><div style="height:8px"></div>`+
+  Object.keys(SPECIES).map(k=>{const sp=SPECIES[k];return `<button class="opt" data-pickplant="${b.id}:${k}"><span class="ico" aria-hidden="true">${sp.emoji}</span><span class="ot"><b>${sp.name}</b>pH ideal ${num(sp.ph[0])} a ${num(sp.ph[1])} · riego cada ${sp.water} días · ${sp.harvest?"cosecha a los "+sp.harvest+" días":"perenne"}<br><span class="star">Se siembra: ${sp.sow.map(m=>MONTHS[m-1].slice(0,3)).join(", ")}</span></span></button>`;}).join("")+
+  `<button class="btn sm" data-openbed="${b.id}">← Volver</button>`);
+}
+function openPlant(bid,pid){
+  const b=bedById(bid),pl=b&&b.plants.find(p=>p.id===pid);if(!pl)return;
+  const sp=SPECIES[pl.type],m=mood(pl,b),st=stageOf(pl),lw=lastLog(pl,"riego"),e=waterEvery(pl,b),is=issues(pl,b);
+  const next=addDays(lw?lw.date:pl.planted,e),nd=dayDiff(todayStr(),next);
+  const hist=S.logs.filter(l=>l.plant===pl.id).sort((a,c)=>a.date<c.date?1:-1).slice(0,6);
+  const A=a=>`data-pa="${a}" data-b="${b.id}" data-p="${pl.id}"`;
+  sheet(`<div style="display:flex;gap:12px;align-items:center"><svg viewBox="-40 -48 80 90" width="96" height="108" aria-hidden="true">${token(pl,b,0,0,32,false)}</svg>
+  <div style="flex:1"><input class="title-in" data-pf="nick" data-b="${b.id}" data-p="${pl.id}" value="${esc(plantName(pl))}" aria-label="Apodo"><div class="mrow"><span class="mood">${MOODS[m].i} ${MOODS[m].t}</span><span class="cp">${sp.emoji} ${sp.name}</span></div></div></div>
+  <label class="f" for="pdt">Sembrada el</label><input type="date" id="pdt" data-pf="planted" data-b="${b.id}" data-p="${pl.id}" value="${pl.planted}" max="${todayStr()}">
+  <div style="margin-top:8px"><b>${st.name}</b> · día ${st.age}${st.pct!=null?` de ${sp.harvest}`:""}</div>
+  ${st.pct!=null?`<div class="prog" role="img" aria-label="Progreso ${Math.round(st.pct*100)} por ciento"><div style="width:${Math.round(st.pct*100)}%"></div></div><small>Cosecha estimada: ${fmtDate(addDays(pl.planted,sp.harvest))}</small>`:""}
+  <div class="note">💧 ${waterText(pl,b)}.<br>Último riego: ${lw?ago(dayDiff(lw.date,todayStr())):"sin registrar"} · recomendado cada ${e} ${e===1?"día":"días"} en este sitio${S.weather==="lluvia"?"":` · próximo: ${nd<=0?"hoy":nd===1?"mañana":fmtDate(next)}`}.</div>
+  <div class="acts"><button class="act" ${A("riego")}><span>💧</span>He regado</button><button class="act" ${A("trat")}><span>🧪</span>Abonar o tratar</button><button class="act" ${A("poda")}><span>✂️</span>Podar</button>
+  <button class="act" ${A("cosecha")}><span>🧺</span>Cosechar</button><button class="act" ${A("nota")}><span>📝</span>Nota</button><button class="act" ${A("quitar")}><span>🗑</span>Quitar</button></div>
+  <b>Qué le pasa</b><div style="margin-top:6px">${is.length?is.map(i=>arow(i.key==="ph"?"⚗️":i.key==="fe"?"🔩":i.key==="k"?"🍌":i.key==="salt"?"🧂":"🌱",i.msg,"","",i.lvl,"Solución: "+i.fix)).join(""):`<div class="note">${latest(b)?"La tierra está bien para esta planta.":"Mide la tierra de "+esc(b.name)+" para saber si le falta algo."}</div>`}</div>
+  ${hist.length?`<b>Historial</b><div style="margin-top:6px">${hist.map(l=>`<div class="log"><span class="li">${LOGI[l.type]||"📝"}</span><div><b>${fmtDate(l.date)} · ${LOGN[l.type]||""}</b><small>${esc(l.note||"")}${l.qty?" "+num(l.qty)+(l.unit==="g"?" g":" uds"):""}</small></div></div>`).join("")}</div>`:""}
+  <button class="btn sm" data-openbed="${b.id}">← Volver a ${esc(b.name)}</button>`);
+}
+const TREATS=[["n","🧪","Abono general o compost"],["fe","🔩","Hierro quelatado"],["k","🍌","Potasio (ceniza o plátano)"],["ph","🍋","Azufre o turba (baja el pH)"],["ph","🥚","Cal o cáscara de huevo (sube el pH)"],["salt","🚿","Lavado de sales (riego abundante)"]];
+function openTreat(bid,pid){
+  const b=bedById(bid),pl=b.plants.find(p=>p.id===pid);
+  sheet(`<h2>¿Qué le has echado a ${esc(plantName(pl))}?</h2><p class="sub">Se apunta en el diario. Mide la tierra unos días después para comprobar que ha funcionado.</p>`+
+  TREATS.map((t,i)=>`<button class="opt" data-dotreat="${bid}:${pid}:${i}"><span class="ico" aria-hidden="true">${t[1]}</span><span class="ot"><b>${t[2]}</b></span></button>`).join("")+
+  `<button class="btn sm" data-openplant="${bid}:${pid}">← Volver</button>`);
+}
+function openPrune(bid,pid){
+  const b=bedById(bid),pl=b.plants.find(p=>p.id===pid),sp=SPECIES[pl.type];
+  sheet(`<h2>✂️ Podar ${esc(plantName(pl))}</h2><div class="note">${sp.prune}</div>
+  <div class="mrow"><button class="btn pri" data-dopa="${bid}:${pid}">He podado</button><button class="btn sm" data-openplant="${bid}:${pid}">← Volver</button></div>`);
+}
+function openHarvest(bid,pid){
+  const b=bedById(bid),pl=b.plants.find(p=>p.id===pid);
+  sheet(`<h2>🧺 Cosechar ${esc(plantName(pl))}</h2><p class="sub">Apunta cuánto has recogido para ver tu producción.</p>
+  <div class="r2"><div><label class="f" for="hq">Cantidad</label><input type="number" id="hq" min="0" step="1" value="1"></div><div><label class="f" for="hu">Unidad</label><select id="hu"><option value="u">Unidades</option><option value="g">Gramos</option></select></div></div>
+  <div class="mrow" style="margin-top:12px"><button class="btn pri" data-saveharvest="${bid}:${pid}">Guardar cosecha</button><button class="btn sm" data-openplant="${bid}:${pid}">← Volver</button></div>`);
+}
+function openNote(bid,pid){
+  const opts=S.beds.map(b=>`<option value="${b.id}" ${b.id===bid?"selected":""}>${esc(b.name)}</option>`).join("");
+  sheet(`<h2>📝 Nueva nota</h2><label class="f" for="nb">Sobre</label><select id="nb"><option value="">Todo el huerto</option>${opts}</select><input type="hidden" id="np" value="${pid||""}">
+  <label class="f" for="nt">Qué quieres apuntar</label><textarea id="nt" placeholder="Salió la primera flor, hay pulgón en las hojas…"></textarea>
+  <div class="mrow" style="margin-top:10px"><button class="btn pri" data-savenote>Guardar nota</button></div>`);
+}
+function openDelPlant(bid,pid){
+  const b=bedById(bid),pl=b.plants.find(p=>p.id===pid);
+  sheet(`<h2>¿Quitar ${esc(plantName(pl))}?</h2><p class="sub">Se quita del plano. Su historial se mantiene en el diario.</p><div class="mrow"><button class="btn warn" data-confirmdelplant="${bid}:${pid}">Sí, quitar</button><button class="btn" data-openplant="${bid}:${pid}">No</button></div>`);
+}
+function openDelBed(bid){
+  const b=bedById(bid);
+  sheet(`<h2>¿Quitar ${esc(b.name)} del plano?</h2><p class="sub">Se quitarán también sus ${b.plants.length} plantas y su análisis.</p><div class="mrow"><button class="btn warn" data-confirmdelbed="${bid}">Sí, quitar</button><button class="btn" data-openbed="${bid}">No</button></div>`);
+}
+
+/* ===================== acciones ===================== */
+function doTask(id){
+  const t=tasks().find(x=>x.id===id);if(!t)return;
+  const b=bedById(t.bed);
+  if(t.act==="waterBed"){b.plants.forEach(p=>{const w=waterState(p,b);if(w.k==="due"||w.k==="late")addLog({type:"riego",bed:b.id,plant:p.id});});toast("Riego apuntado en "+b.name+".");}
+  else if(t.act==="measure"){openMeasure(b.id);return;}
+  else if(t.act==="harvest"){openHarvest(b.id,t.pl);return;}
+  else if(t.act==="cover"){addLog({type:"nota",bed:b.id,plant:t.pl,key:"proteger",note:S.weather==="helada"?"Cubierta del frío":"Con sombra"});toast("Apuntado. Brota ya no se preocupa por hoy.");}
+  else if(t.act==="fix"){addLog({type:"trat",bed:b.id,plant:null,key:t.key,note:t.fix});toast("Apuntado. Mide la tierra en unos días para comprobarlo.");}
+  save();render();
+}
+function doPlantAction(act,bid,pid){
+  if(act==="riego"){addLog({type:"riego",bed:bid,plant:pid});render();openPlant(bid,pid);toast("Riego apuntado. 💧");}
+  else if(act==="trat")openTreat(bid,pid);
+  else if(act==="poda")openPrune(bid,pid);
+  else if(act==="cosecha")openHarvest(bid,pid);
+  else if(act==="nota")openNote(bid,pid);
+  else if(act==="quitar")openDelPlant(bid,pid);
+}
+function setCity(k,gps){S.city=k;save();render();toast("📍 "+curLoc().name+(gps?" (la más cercana a ti)":"")+": suelo "+curLoc().soil+".");}
+function geo(){
+  try{
+    if(!navigator.geolocation){toast("Este navegador no tiene GPS. Elige tu ciudad en la lista.");return;}
+    toast("Buscando tu ubicación…");
+    navigator.geolocation.getCurrentPosition(pos=>{
+      let best=null,bd=1e9;
+      for(const k in CITIES){const c=CITIES[k],d=Math.hypot(c.lat-pos.coords.latitude,(c.lon-pos.coords.longitude)*.8);if(d<bd){bd=d;best=k;}}
+      setCity(best,true);
+    },()=>toast("Aquí no puedo usar el GPS (es un prototipo). Elige tu ciudad en la lista. En la app real sí."),{timeout:8000});
+  }catch(e){toast("Aquí no puedo usar el GPS. Elige tu ciudad en la lista.");}
+}
+
+/* ===================== arrastrar elementos del plano ===================== */
+let drag=null;
+function svgPt(e){const s=document.getElementById("plan"),pt=s.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(s.getScreenCTM().inverse());}
+document.addEventListener("pointerdown",e=>{
+  const g=e.target.closest&&e.target.closest("[data-bedg]");if(!g)return;
+  const b=bedById(g.dataset.bedg),p=svgPt(e);
+  drag={b:b,gx:p.x,gy:p.y,ox:b.x,oy:b.y,moved:false,el:g,sx:e.clientX,sy:e.clientY};
+});
+document.addEventListener("pointermove",e=>{
+  if(!drag)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6)return;
+  drag.moved=true;e.preventDefault();
+  const p=svgPt(e),b=drag.b,w=b.w,h=b.kind==="round"?b.w:b.h,G=S.garden;
+  b.x=clamp(Math.round((drag.ox+(p.x-drag.gx)/100)*20)/20,0,Math.max(0,G.w-w));
+  b.y=clamp(Math.round((drag.oy+(p.y-drag.gy)/100)*20)/20,0,Math.max(0,G.h-h));
+  drag.el.setAttribute("transform",`translate(${b.x*100} ${b.y*100})`);
+});
+document.addEventListener("pointerup",()=>{
+  if(!drag)return;const d=drag;drag=null;
+  if(d.moved){save();render();toast("Colocado en el plano.");}else openBed(d.b.id);
+});
+document.addEventListener("pointercancel",()=>{if(drag){drag=null;render();}});
+
+/* ===================== red social ===================== */
+const FRIENDS={};
+(function buildFriends(){
+  const t=todayStr(),d=n=>addDays(t,-n);
+  const mkSt=(name,city,w,h,floor,beds,late)=>{
+    const logs=[];
+    beds.forEach(b=>b.plants.forEach((p,i)=>logs.push({id:uid(),date:d(late&&late.includes(p.nick)?7:i%2),bed:b.id,plant:p.id,type:"riego",note:""})));
+    return{garden:{name:name,w:w,h:h,floor:floor,sunSide:"S"},city:city,weather:"sol",beds:beds,logs:logs,example:false};
+  };
+  const pl=(type,days,nick)=>newPlant(type,d(days),nick||"");
+  const m=(days,ph,n,fe,k,salt)=>({date:d(days),ph:ph,n:n,fe:fe,k:k,salt:salt,est:false});
+  let b1=newBed("jardinera","Jardinera del balcón",.4,.5,{w:1.6,h:.45,soil:"compost",sun:"sol",measures:[m(8,6.4,85,55,55,10)]});b1.plants=[pl("albahaca",20,"Albi"),pl("albahaca",20),pl("pimiento",40,"Pepa")];
+  let b2=newBed("maceta","Maceta de fresas",.6,1.2,{w:.6,soil:"compost",sun:"sol",measures:[m(8,6.2,85,55,55,10)]});b2.h=.6;b2.plants=[pl("fresa",90),pl("fresa",90)];
+  FRIENDS.lucia={id:"lucia",name:"Lucía",city:"Valencia",bio:"Balcón soleado y mucha albahaca.",fav:"fresa",soil:true,st:mkSt("Balcón de Lucía","valencia",3,2,"terraza",[b1,b2])};
+  let c1=newBed("bancal","Bancal grande",.4,.5,{w:2.5,h:1.1,soil:"normal",sun:"semi",measures:[m(10,6.0,55,55,20,15)]});c1.plants=[pl("calabacin",35,"Calabi"),pl("calabacin",35),pl("zanahoria",50),pl("zanahoria",50),pl("zanahoria",50)];
+  let c2=newBed("jardinera","Lechugas",.4,2.2,{w:1.8,h:.7,soil:"normal",sun:"semi",measures:[m(10,6.5,55,55,55,15)]});c2.plants=[pl("lechuga",18),pl("lechuga",18),pl("lechuga",18),pl("lechuga",18)];
+  let c3=newBed("maceta","Romero",3.6,.6,{w:.6,soil:"arenosa",sun:"sol"});c3.h=.6;c3.plants=[pl("romero",300,"Romerito")];
+  FRIENDS.marcos={id:"marcos",name:"Marcos",city:"Bilbao",bio:"Huerto en el pueblo. Aprendiendo.",fav:"calabacin",soil:true,st:mkSt("Huerto de Marcos","bilbao",5,3.5,"hierba",[c1,c2,c3],["Calabi"])};
+  let d1=newBed("mesa","Mesa de cultivo",.5,.6,{w:1.6,h:.8,soil:"arcilla",sun:"sol",measures:[m(5,7.9,55,55,55,70)]});d1.plants=[pl("fresa",80),pl("fresa",80),pl("tomate",60),pl("tomate",60)];
+  FRIENDS.carmen={id:"carmen",name:"Carmen",city:"Murcia",bio:"Terraza al sol y tierra difícil.",fav:"tomate",soil:true,st:mkSt("Terraza de Carmen","murcia",3.5,2.5,"terraza",[d1])};
+  let e1=newBed("bancal","Bancal nuevo",.4,.4,{w:2,h:1,soil:"compost",sun:"sol",measures:[m(6,6.5,85,55,55,10)]});e1.plants=[pl("tomate",25),pl("tomate",25),pl("tomate",25),pl("calabacin",25)];
+  FRIENDS.irene={id:"irene",name:"Irene",city:"Sevilla",bio:"Tomates, tomates y más tomates.",fav:"tomate",soil:false,st:mkSt("Huerto de Irene","sevilla",3.5,2.5,"tierra",[e1])};
+})();
+const POSTS=[
+  {id:"p1",f:"lucia",d:0,sp:"fresa",txt:"¡Primera cosecha del año! 400 g de fresas de la maceta del balcón.",likes:12,c:[{who:"Marcos",txt:"¡Qué envidia! Las mías aún están verdes."}]},
+  {id:"p2",f:"marcos",d:1,sp:"calabacin",txt:"Mi calabacín da pocas flores. El kit dice potasio bajo, así que pruebo con ceniza.",likes:7,c:[]},
+  {id:"p3",f:"carmen",d:2,sp:"tomate",txt:"Salinidad alta en mi mesa de cultivo. Toca lavado de sales esta semana.",likes:9,c:[{who:"Irene",txt:"A mí me funcionó regar abundante dos días seguidos."}]},
+  {id:"p4",f:"lucia",d:3,sp:"albahaca",txt:"Pellizqué las puntas de la albahaca y ya ramifica un montón.",likes:15,c:[]},
+  {id:"p5",f:"irene",d:4,sp:"tomate",txt:"Trasplanté 3 tomates al bancal nuevo. ¡A cruzar los dedos!",likes:6,c:[]},
+  {id:"p6",f:"marcos",d:6,sp:"lechuga",txt:"Cosecha de lechugas: 6 unidades. Esta semana hay ensalada.",likes:10,c:[]}
+];
+function avatar(f){return `<svg viewBox="-30 -36 60 66" width="44" height="48" aria-hidden="true">${token({type:f.fav},null,0,0,24,false,"happy")}</svg>`;}
+function allPosts(){
+  const sc=S.social,out=[];
+  POSTS.forEach(p=>{if(sc.following.includes(p.f)){const f=FRIENDS[p.f];out.push({id:p.id,name:f.name,city:f.city,fid:f.id,d:p.d,sp:p.sp,txt:p.txt,likes:p.likes,c:p.c,av:avatar(f)});}});
+  if(sc.share.who!=="private")S.logs.filter(l=>(l.type==="cosecha"||l.type==="siembra")&&dayDiff(l.date,todayStr())<=14).forEach(l=>{
+    const b=bedById(l.bed),pl=b&&b.plants.find(p=>p.id===l.plant);if(!pl)return;
+    const txt=l.type==="cosecha"?`He cosechado ${num(l.qty)} ${l.unit==="g"?"g":"unidades"} de ${SPECIES[pl.type].name.toLowerCase()}.`:`He plantado ${SPECIES[pl.type].name.toLowerCase()} en ${b.name}.`;
+    out.push({id:"me"+l.id,name:"Tú",city:sc.share.city?curLoc().name:"",fid:null,d:dayDiff(l.date,todayStr()),sp:pl.type,txt:txt,likes:0,c:[],av:avatar({fav:pl.type})});
+  });
+  out.sort((a,b)=>a.d-b.d);return out;
+}
+function viewAmigos(){
+  const sc=S.social,sh=sc.share,seg=ui.fsub||"feed";
+  let h=head()+`<div class="seg" role="group" aria-label="Sección"><button class="${seg==="feed"?"on":""}" data-seg="feed" aria-pressed="${seg==="feed"}">Actividad</button><button class="${seg==="people"?"on":""}" data-seg="people" aria-pressed="${seg==="people"}">Personas</button></div>`;
+  h+=`<div class="note">${sh.who==="private"?"🔒 Tu huerto es privado: nadie lo ve.":sh.who==="friends"?"👥 Tu huerto lo ven solo tus amigos.":"🌍 Tu huerto es público."} <button class="btn sm" data-view="zona">Cambiar</button></div>`;
+  if(seg==="feed"){
+    const ps=allPosts();
+    if(!ps.length)return h+`<div class="card empty">Aún no hay actividad.<br>Añade amigos en <b>Personas</b> para ver sus huertos y cosechas.</div>`;
+    for(const p of ps){
+      const liked=!!sc.likes[p.id],nc=p.c.length+((sc.comments[p.id]||[]).length);
+      h+=`<div class="post"><div class="ph">${p.av}<div><b>${esc(p.name)}</b><small>${p.city?esc(p.city)+" · ":""}${ago(p.d)}</small></div></div>
+      <div class="pbody"><svg viewBox="-34 -42 68 76" width="64" height="72" aria-hidden="true">${token({type:p.sp},null,0,0,28,false,"happy")}</svg><p>${esc(p.txt)}</p></div>
+      <div class="pa"><button class="${liked?"on":""}" data-like="${p.id}" aria-pressed="${liked}">${liked?"❤️":"🤍"} ${p.likes+(liked?1:0)}</button><button data-cmt="${p.id}">💬 ${nc}</button>${p.fid?`<button data-friend="${p.fid}">🌱 Ver su huerto</button>`:""}</div></div>`;
+    }
+    return h;
+  }
+  const ids=Object.keys(FRIENDS),fol=ids.filter(i=>sc.following.includes(i)),dis=ids.filter(i=>!sc.following.includes(i));
+  const row=i=>{const f=FRIENDS[i],np=f.st.beds.reduce((a,b)=>a+b.plants.length,0),on=sc.following.includes(i);
+    return `<div class="person">${avatar(f)}<div class="pt"><b>${esc(f.name)}</b>${esc(f.city)} · ${np} plantas<br><small>${esc(f.bio)}</small></div><div class="bt"><button class="btn sm pri" data-friend="${i}">Ver huerto</button><button class="btn sm" data-follow="${i}">${on?"✓ Amigos":"＋ Añadir"}</button></div></div>`;};
+  h+=`<div class="day">Mis amigos (${fol.length})</div>${fol.map(row).join("")||'<div class="card empty">Todavía no tienes amigos añadidos.</div>'}`;
+  if(dis.length)h+=`<div class="day">Personas que quizá conoces</div>${dis.map(row).join("")}`;
+  return h;
+}
+function openFriend(id){
+  const f=FRIENDS[id],on=S.social.following.includes(id),old=S;
+  let plan="",rows="";
+  S=f.st;
+  try{
+    plan=planSvg(true);
+    rows=S.beds.map(b=>`<div class="day">${SUNS[b.sun].i} ${esc(b.name)}</div>`+(f.soil?measureChips(b):"")+b.plants.map(p=>{const m=mood(p,b),st=stageOf(p);
+      return `<div class="plant-row" style="cursor:default">${miniToken(p,b)}<span class="pt"><b>${esc(plantName(p))}</b>${SPECIES[p.type].name} · ${st.name}${st.pct!=null?` (${Math.round(st.pct*100)}%)`:""}<br>${waterText(p,b)}</span><span class="mood">${MOODS[m].i} ${MOODS[m].t}</span></div>`;}).join("")).join("");
+  }finally{S=old;}
+  sheet(`<div class="ph">${avatar(f)}<div style="flex:1"><h2 style="margin:0">${esc(f.name)}</h2><small>${esc(f.city)} · ${esc(f.bio)}</small></div></div>
+  <div class="mrow"><button class="btn sm ${on?"":"pri"}" data-follow="${id}" data-sheet="1">${on?"✓ Amigos":"＋ Añadir amigo"}</button><button class="btn sm" data-cheer="${id}">💚 Mandar ánimo</button></div>
+  <div class="card" style="margin-top:8px"><div class="plan-top"><b>${esc(f.st.garden.name)}</b><small>${num(f.st.garden.w)} × ${num(f.st.garden.h)} m</small></div>${plan}<p class="legend">Solo lectura. Así tiene Lucía su huerto, tal cual.</p></div>
+  ${rows}${f.soil?"":'<div class="note">'+esc(f.name)+' no comparte el análisis de su tierra.</div>'}`.replace("Así tiene Lucía su huerto",`Así tiene ${f.name} su huerto`));
+}
+function openComments(id){
+  const p=allPosts().find(x=>x.id===id);if(!p)return;
+  const all=p.c.concat((S.social.comments[id]||[]).map(c=>({who:"Tú",txt:c})));
+  sheet(`<h2>💬 Comentarios</h2><p class="sub">${esc(p.name)}: ${esc(p.txt)}</p>${all.map(c=>`<div class="cm"><b>${esc(c.who)}</b><br>${esc(c.txt)}</div>`).join("")||'<div class="note">Sé la primera persona en comentar.</div>'}
+  <label class="f" for="cmt">Tu comentario</label><input type="text" id="cmt" maxlength="200" placeholder="Qué buena pinta…"><div class="mrow" style="margin-top:8px"><button class="btn pri" data-sendcmt="${id}">Enviar</button></div>`);
+}
+function socialClick(t){
+  let el;const sc=S.social;
+  if((el=t.closest("[data-seg]"))){ui.fsub=el.dataset.seg;render();return true;}
+  if((el=t.closest("[data-like]"))){const id=el.dataset.like;sc.likes[id]=!sc.likes[id];save();render();return true;}
+  if((el=t.closest("[data-cmt]"))){openComments(el.dataset.cmt);return true;}
+  if((el=t.closest("[data-sendcmt]"))){const id=el.dataset.sendcmt,v=document.getElementById("cmt").value.trim();if(!v){toast("Escribe algo primero.");return true;}(sc.comments[id]=sc.comments[id]||[]).push(v);save();render();openComments(id);toast("Comentario enviado.");return true;}
+  if((el=t.closest("[data-follow]"))){const id=el.dataset.follow,i=sc.following.indexOf(id);if(i>=0)sc.following.splice(i,1);else sc.following.push(id);save();render();if(el.dataset.sheet)openFriend(id);toast(i>=0?"Ya no sois amigos.":"¡Ahora sois amigos!");return true;}
+  if((el=t.closest("[data-friend]"))){openFriend(el.dataset.friend);return true;}
+  if((el=t.closest("[data-cheer]"))){toast("💚 Le has mandado ánimo a "+FRIENDS[el.dataset.cheer].name+".");return true;}
+  return false;
+}
+
+/* ===================== eventos ===================== */
+document.addEventListener("click",e=>{
+  const t=e.target;let el;
+  if(t.closest("[data-bedg]"))return;
+  if(socialClick(t))return;
+  if((el=t.closest("[data-view]"))){ui.view=el.dataset.view;render();window.scrollTo(0,0);return;}
+  if((el=t.closest("[data-weather]"))){S.weather=el.dataset.weather;save();render();return;}
+  if(t.closest("[data-addbed]")){openAddBed();return;}
+  if((el=t.closest("[data-newbed]"))){
+    const k=KINDS[el.dataset.newbed],n=S.beds.length;
+    const b=newBed(el.dataset.newbed,k.n+" "+(n+1),clamp(.3+(n%4)*.35,0,Math.max(0,S.garden.w-k.w)),clamp(.3+(n%5)*.4,0,Math.max(0,S.garden.h-k.h)));
+    S.beds.push(b);S.example=false;save();render();openBed(b.id);toast("Añadido. Ajusta su tamaño real y arrástralo en el plano.");return;
+  }
+  if((el=t.closest("[data-openbed]"))){openBed(el.dataset.openbed);return;}
+  if((el=t.closest("[data-openplant]"))){const[b,p]=el.dataset.openplant.split(":");openPlant(b,p);return;}
+  if((el=t.closest("[data-addplant]"))){openAddPlant(el.dataset.addplant);return;}
+  if((el=t.closest("[data-pickplant]"))){
+    const[bid,k]=el.dataset.pickplant.split(":"),b=bedById(bid);
+    const pl=newPlant(k,document.getElementById("pd").value||todayStr(),document.getElementById("pn").value.trim());
+    b.plants.push(pl);addLog({type:"siembra",bed:bid,plant:pl.id,date:pl.planted,note:SPECIES[k].name+" plantada"});
+    render();openBed(bid);toast(SPECIES[k].name+" añadida a "+b.name+".");return;
+  }
+  if((el=t.closest("[data-measure]"))){openMeasure(el.dataset.measure);return;}
+  if((el=t.closest("[data-estimate]"))){estimate(el.dataset.estimate);return;}
+  if((el=t.closest("[data-savemeasure]"))){saveMeasure(el.dataset.savemeasure);return;}
+  if((el=t.closest("[data-analysis]"))){openAnalysis(el.dataset.analysis);return;}
+  if((el=t.closest("[data-waterbed]"))){const b=bedById(el.dataset.waterbed);b.plants.forEach(p=>addLog({type:"riego",bed:b.id,plant:p.id}));render();openBed(b.id);toast("Riego apuntado en todo "+b.name+".");return;}
+  if((el=t.closest("[data-pa]"))){doPlantAction(el.dataset.pa,el.dataset.b,el.dataset.p);return;}
+  if((el=t.closest("[data-dotreat]"))){const[b,p,i]=el.dataset.dotreat.split(":"),tr=TREATS[+i];addLog({type:"trat",bed:b,plant:p,key:tr[0],note:tr[2]});render();openPlant(b,p);toast("Tratamiento apuntado.");return;}
+  if((el=t.closest("[data-dopa]"))){const[b,p]=el.dataset.dopa.split(":");addLog({type:"poda",bed:b,plant:p,note:"Poda"});render();openPlant(b,p);toast("Poda apuntada. ✂️");return;}
+  if((el=t.closest("[data-saveharvest]"))){
+    const[b,p]=el.dataset.saveharvest.split(":"),pl=bedById(b).plants.find(x=>x.id===p),q=+document.getElementById("hq").value;
+    if(!(q>0)){toast("Escribe cuánto has cosechado.");return;}
+    addLog({type:"cosecha",bed:b,plant:p,qty:q,unit:document.getElementById("hu").value,sp:pl.type,note:""});render();openPlant(b,p);toast("Cosecha apuntada. 🧺");return;
+  }
+  if((el=t.closest("[data-note]"))){const[b,p]=el.dataset.note.split(":");openNote(b||"",p||"");return;}
+  if(t.closest("[data-savenote]")){
+    const txt=document.getElementById("nt").value.trim();if(!txt){toast("Escribe algo en la nota.");return;}
+    addLog({type:"nota",bed:document.getElementById("nb").value||null,plant:document.getElementById("np").value||null,note:txt});closeSheet();render();toast("Nota guardada.");return;
+  }
+  if((el=t.closest("[data-confirmdelplant]"))){const[b,p]=el.dataset.confirmdelplant.split(":"),bd=bedById(b);bd.plants=bd.plants.filter(x=>x.id!==p);save();render();openBed(b);toast("Planta quitada.");return;}
+  if((el=t.closest("[data-delbed]"))){openDelBed(el.dataset.delbed);return;}
+  if((el=t.closest("[data-confirmdelbed]"))){S.beds=S.beds.filter(b=>b.id!==el.dataset.confirmdelbed);save();closeSheet();render();toast("Quitado del plano.");return;}
+  if((el=t.closest("[data-task]"))){doTask(el.dataset.task);return;}
+  if((el=t.closest("[data-reset]"))){const s=el.dataset.reset==="sample";S=fix(s?sample():empty());save();ui.view="plan";closeSheet();render();toast(s?"Huerto de ejemplo cargado.":"Plano vacío. Añade tu primer elemento.");return;}
+  if(t.closest("[data-geo]")){geo();return;}
+  if(t.closest(".close")||(t.matches&&t.matches(".sheet-bg"))){closeSheet();return;}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.matches("[data-city]")){setCity(t.value,false);return;}
+  if(t.dataset.share){S.social.share[t.dataset.share]=t.type==="checkbox"?t.checked:t.value;save();render();return;}
+  if(t.dataset.g){
+    const g=S.garden,k=t.dataset.g;
+    if(k==="w"||k==="h")g[k]=clamp(+t.value||g[k],1,30);else g[k]=t.value;
+    S.beds.forEach(b=>{const w=b.w,h=b.kind==="round"?b.w:b.h;b.x=clamp(b.x,0,Math.max(0,g.w-w));b.y=clamp(b.y,0,Math.max(0,g.h-h));});
+    save();render();return;
+  }
+  if(t.dataset.bf){
+    const b=bedById(t.dataset.b),k=t.dataset.bf;
+    if(k==="w"||k==="h"){const v=clamp(+t.value||b[k],.2,20);b[k]=v;if(b.kind==="round")b.h=v;b.x=clamp(b.x,0,Math.max(0,S.garden.w-b.w));b.y=clamp(b.y,0,Math.max(0,S.garden.h-(b.kind==="round"?b.w:b.h)));}
+    else b[k]=t.value||(k==="name"?b.name:"");
+    save();render();return;
+  }
+  if(t.dataset.pf){
+    const b=bedById(t.dataset.b),pl=b.plants.find(p=>p.id===t.dataset.p),k=t.dataset.pf;
+    if(k==="nick")pl.nick=t.value.trim()===SPECIES[pl.type].name?"":t.value.trim();
+    if(k==="planted"&&t.value)pl.planted=t.value;
+    save();render();return;
+  }
+});
+document.addEventListener("input",e=>{if(e.target.id==="mph"){document.getElementById("mphv").textContent=num((+e.target.value).toFixed(1));document.getElementById("mest").value="0";}});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")closeSheet();
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("[data-bedg]")){e.preventDefault();openBed(e.target.dataset.bedg);}
+});
+render();
+</script>
+</body>
+</html>
