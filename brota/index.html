@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brota: el tracker de tu huerto</title>
 <meta name="claude:search" content="Tracker de huerto urbano con plano a escala y red social. Dibujas tu terraza, balcón o huerto con bancales y macetas arrastrables, apuntas tus plantas, riegos y el análisis de la tierra (pH, hierro, potasio, sal), y ves el huerto y la actividad de tus amigos: cosechas, siembras, me gusta y comentarios. Plantas redondas con carita, fondo verde, estilo tierno.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -109,6 +110,7 @@ textarea{min-height:64px;resize:vertical}
 .chk input{width:20px;height:20px;accent-color:var(--g1)}
 .cm{background:#f1f9ee;border-radius:12px;padding:6px 10px;margin-bottom:5px;font-size:14px}
 .cm b{font-size:13px}
+.acc input{margin-bottom:6px}.acc .r2{margin-top:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -218,7 +220,7 @@ function empty(){return{garden:{name:"Mi huerto",w:4,h:3,floor:"terraza",sunSide
 function load(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null;}catch(e){return null;}}
 function fix(o){o.social=o.social||{following:["lucia","marcos"],likes:{},comments:{},share:{who:"friends",soil:false,city:true}};return o;}
 let S=fix(load()||sample());
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}try{cloudSave();}catch(e){}}
 const ui={view:"plan"};
 const bedById=id=>S.beds.find(b=>b.id===id);
 const plantName=p=>p.nick||SPECIES[p.type].name;
@@ -377,7 +379,7 @@ function planSvg(ro){
 function miniToken(pl,bed){return `<svg viewBox="-30 -36 60 66" width="40" height="44" aria-hidden="true">${token(pl,bed,0,0,24,false)}</svg>`;}
 
 /* ===================== vistas ===================== */
-function head(){const n=S.beds.reduce((a,b)=>a+b.plants.length,0);return `<div class="top"><h1 class="logo">🌱 Brota</h1><span class="pill">${n} ${n===1?"planta":"plantas"}</span></div>`;}
+function head(){const n=S.beds.reduce((a,b)=>a+b.plants.length,0);return `<div class="top"><h1 class="logo">🌱 Brota</h1><span style="display:flex;gap:6px;align-items:center"><button class="pill" data-voice aria-label="Hablar con Brota por voz" style="border:0;cursor:pointer">🎙️ Voz</button><span class="pill">${n} ${n===1?"planta":"plantas"}</span></span></div>`;}
 function weatherChips(){return `<div class="wlabel">Tiempo de hoy · en la app real llega de Open-Meteo</div><div class="chips" role="group" aria-label="Tiempo de hoy">${Object.keys(WEATHER).map(k=>`<button class="chip ${S.weather===k?"on":""}" data-weather="${k}" aria-pressed="${S.weather===k}">${WEATHER[k].icon} ${WEATHER[k].label}</button>`).join("")}</div>`;}
 function viewPlan(){
   const g=S.garden,tk=tasks(),np=S.beds.reduce((a,b)=>a+b.plants.length,0);
@@ -432,6 +434,7 @@ function viewZona(){
   <div class="card"><b>🔬 Qué datos pone cada cosa</b>
    <div class="note">Tiempo, lluvia y horas de sol: automáticos (Open-Meteo). pH de tu zona: estimado (SoilGrids). Hierro, potasio, nitrógeno y sal: los apuntas tú con un kit de análisis, porque ninguna fuente pública los da para tu maceta. Riegos, podas y cosechas: los apuntas tú o los confirmas desde las tareas.</div>
    <div class="note">En este prototipo todo se guarda solo en este navegador. En la app real se guarda en tu cuenta (Supabase) y Brota habla contigo con voz (ElevenLabs).</div></div>
+  ${accountCard()}
   <div class="card"><b>👥 Privacidad y amigos</b>
    <label class="f" for="shw">Quién puede ver mi huerto</label><select id="shw" data-share="who"><option value="private" ${S.social.share.who==="private"?"selected":""}>🔒 Solo yo</option><option value="friends" ${S.social.share.who==="friends"?"selected":""}>👥 Mis amigos</option><option value="public" ${S.social.share.who==="public"?"selected":""}>🌍 Todo el mundo</option></select>
    <label class="chk"><input type="checkbox" data-share="soil" ${S.social.share.soil?"checked":""}> Mostrar el análisis de mi tierra</label>
@@ -739,10 +742,74 @@ function socialClick(t){
   return false;
 }
 
+/* ===================== cuenta, nube y voz ===================== */
+const SB_URL="https://wvccfkytnxmhqyhidkfr.supabase.co",SB_KEY="sb_publishable_ARsf2-ndIvoK0wt2fXITyw_a1BrhcSB",AGENT_ID="agent_4501m9jyeae3fy5b32tfk6jcdfcm";
+var sb=null,user=null,syncMsg="",saveT=null,cloudReady=false;
+try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY);}catch(e){sb=null;}
+function accountCard(){
+  if(!sb)return `<div class="card acc"><b>👤 Cuenta</b><div class="note">No se ha podido cargar el servicio de cuentas. Recarga la página.</div></div>`;
+  if(user)return `<div class="card acc"><b>👤 Tu cuenta</b><div class="note">Sesión iniciada como <b>${esc(user.email)}</b>.<br>${esc(syncMsg||"Tu huerto se guarda solo en la nube.")}</div><div class="mrow"><button class="btn sm" data-auth="logout">Cerrar sesión</button></div></div>`;
+  return `<div class="card acc"><b>👤 Cuenta</b><div class="note">Crea una cuenta para guardar tu huerto en la nube y abrirlo desde cualquier móvil. Te enviaremos un email para confirmar.</div>
+  <label class="f" for="aem">Email</label><input type="email" id="aem" autocomplete="email" style="width:100%;border:2px solid #b7e4c0;border-radius:12px;padding:7px 10px;font-size:15px">
+  <label class="f" for="apw">Contraseña (mínimo 8 caracteres)</label><input type="password" id="apw" autocomplete="current-password" style="width:100%;border:2px solid #b7e4c0;border-radius:12px;padding:7px 10px;font-size:15px">
+  <div class="r2" style="margin-top:8px"><button class="btn pri" data-auth="login">Entrar</button><button class="btn" data-auth="signup">Crear cuenta</button></div>${syncMsg?`<div class="note">${esc(syncMsg)}</div>`:""}</div>`;
+}
+function countAll(){return{b:S.beds.length,p:S.beds.reduce((a,b)=>a+b.plants.length,0)};}
+async function cloudLoad(){
+  if(!sb||!user)return;
+  const {data,error}=await sb.from("brota_gardens").select("data").eq("user_id",user.id).maybeSingle();
+  if(error){syncMsg="No se pudo leer tu huerto: "+error.message;render();return;}
+  if(data&&data.data&&data.data.garden){S=fix(data.data);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}syncMsg="Huerto cargado desde la nube.";}
+  else{syncMsg="Cuenta nueva: hemos subido tu huerto actual.";await cloudPush();}
+  cloudReady=true;render();
+}
+async function cloudPush(){
+  if(!sb||!user)return;
+  const c=countAll(),o=JSON.parse(JSON.stringify(S));o.example=!!S.example;
+  const {error}=await sb.from("brota_gardens").upsert({user_id:user.id,data:o,n_beds:c.b,n_plants:c.p,updated_at:new Date().toISOString()});
+  if(error)syncMsg="No se pudo guardar: "+error.message;
+}
+function cloudSave(){if(!sb||!user||!cloudReady)return;clearTimeout(saveT);saveT=setTimeout(cloudPush,900);}
+function authClick(t){
+  if(t.closest("[data-voice]")){openVoice();return true;}
+  const el=t.closest("[data-auth]");
+  if(!el)return false;
+  authDo(el.dataset.auth);return true;
+}
+async function authDo(act){
+  if(act==="logout"){await sb.auth.signOut();user=null;cloudReady=false;syncMsg="Has cerrado sesión.";render();return true;}
+  const em=(document.getElementById("aem")||{}).value||"",pw=(document.getElementById("apw")||{}).value||"";
+  if(!/^\S+@\S+\.\S+$/.test(em.trim())){toast("Escribe un email válido.");return true;}
+  if(pw.length<8){toast("La contraseña necesita al menos 8 caracteres.");return true;}
+  if(act==="signup"){
+    const {data,error}=await sb.auth.signUp({email:em.trim(),password:pw,options:{emailRedirectTo:location.origin+location.pathname}});
+    if(error){toast(error.message);return true;}
+    if(data.session){user=data.user;await cloudLoad();}
+    else{syncMsg="Te hemos enviado un email a "+em.trim()+". Pulsa el enlace para confirmar y vuelve para entrar.";render();toast("Revisa tu correo para confirmar.");}
+    return;
+  }
+  const {data,error}=await sb.auth.signInWithPassword({email:em.trim(),password:pw});
+  if(error){toast(/confirm/i.test(error.message)?"Confirma primero tu email (mira tu bandeja).":"Email o contraseña incorrectos.");return true;}
+  user=data.user;await cloudLoad();toast("¡Bienvenida de nuevo!");return true;
+}
+if(sb){
+  sb.auth.getSession().then(r=>{if(r.data&&r.data.session){user=r.data.session.user;cloudLoad();}});
+  sb.auth.onAuthStateChange((ev,ses)=>{if(ev==="SIGNED_IN"&&ses&&!user){user=ses.user;cloudLoad();}});
+}
+let voiceOn=false;
+function openVoice(){
+  if(voiceOn){const w=document.querySelector("elevenlabs-convai");if(w)w.remove();voiceOn=false;toast("Voz cerrada.");return;}
+  const sc=document.createElement("script");sc.src="https://unpkg.com/@elevenlabs/convai-widget-embed";sc.async=true;
+  document.body.appendChild(sc);
+  const w=document.createElement("elevenlabs-convai");w.setAttribute("agent-id",AGENT_ID);w.setAttribute("placement","top-right");
+  document.body.appendChild(w);voiceOn=true;toast("Pulsa el botón de la esquina y habla con Brota.");
+}
+
 /* ===================== eventos ===================== */
 document.addEventListener("click",e=>{
   const t=e.target;let el;
   if(t.closest("[data-bedg]"))return;
+  if(authClick(t))return;
   if(socialClick(t))return;
   if((el=t.closest("[data-view]"))){ui.view=el.dataset.view;render();window.scrollTo(0,0);return;}
   if((el=t.closest("[data-weather]"))){S.weather=el.dataset.weather;save();render();return;}
