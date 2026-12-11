@@ -380,7 +380,7 @@ function miniToken(pl,bed){return `<svg viewBox="-30 -36 60 66" width="40" heigh
 
 /* ===================== vistas ===================== */
 function head(){const n=S.beds.reduce((a,b)=>a+b.plants.length,0);return `<div class="top"><h1 class="logo">🌱 Brota</h1><span style="display:flex;gap:6px;align-items:center"><button class="pill" data-voice aria-label="Hablar con Brota por voz" style="border:0;cursor:pointer">🎙️ Voz</button><span class="pill">${n} ${n===1?"planta":"plantas"}</span></span></div>`;}
-function weatherChips(){return `<div class="wlabel">Tiempo de hoy · en la app real llega de Open-Meteo</div><div class="chips" role="group" aria-label="Tiempo de hoy">${Object.keys(WEATHER).map(k=>`<button class="chip ${S.weather===k?"on":""}" data-weather="${k}" aria-pressed="${S.weather===k}">${WEATHER[k].icon} ${WEATHER[k].label}</button>`).join("")}</div>`;}
+function weatherChips(){return `<div class="wlabel">Tiempo de hoy en ${esc(curLoc().name)} · ${esc(wx.msg)}</div><div class="chips" role="group" aria-label="Tiempo de hoy">${Object.keys(WEATHER).map(k=>`<button class="chip ${S.weather===k?"on":""}" data-weather="${k}" aria-pressed="${S.weather===k}">${WEATHER[k].icon} ${WEATHER[k].label}</button>`).join("")}</div>`;}
 function viewPlan(){
   const g=S.garden,tk=tasks(),np=S.beds.reduce((a,b)=>a+b.plants.length,0);
   return head()+
@@ -610,7 +610,7 @@ function doPlantAction(act,bid,pid){
   else if(act==="nota")openNote(bid,pid);
   else if(act==="quitar")openDelPlant(bid,pid);
 }
-function setCity(k,gps){S.city=k;save();render();toast("📍 "+curLoc().name+(gps?" (la más cercana a ti)":"")+": suelo "+curLoc().soil+".");}
+function setCity(k,gps){S.city=k;save();render();fetchWeather();toast("📍 "+curLoc().name+(gps?" (la más cercana a ti)":"")+": suelo "+curLoc().soil+".");}
 function geo(){
   try{
     if(!navigator.geolocation){toast("Este navegador no tiene GPS. Elige tu ciudad en la lista.");return;}
@@ -741,6 +741,24 @@ function socialClick(t){
   if((el=t.closest("[data-cheer]"))){toast("💚 Le has mandado ánimo a "+FRIENDS[el.dataset.cheer].name+".");return true;}
   return false;
 }
+
+/* ===================== tiempo real (Open-Meteo) ===================== */
+var wx={msg:"cargando el tiempo real…"};
+async function fetchWeather(){
+  const L=curLoc();
+  try{
+    const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${L.lat}&longitude=${L.lon}&current=temperature_2m,precipitation,weather_code&timezone=auto`,{signal:ctl.signal});
+    clearTimeout(to);
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const c=(await r.json()).current,t=Math.round(c.temperature_2m),code=c.weather_code;
+    const rain=c.precipitation>0||(code>=51&&code<=99);
+    S.weather=rain?"lluvia":t<=2?"helada":t>=34?"calor":(code===3||code===45||code===48)?"nublado":"sol";
+    wx.msg=`${t} °C ahora · Fuente: Open-Meteo`;save();
+  }catch(e){wx.msg="no se pudo obtener el tiempo real; elige uno a mano";}
+  render();
+}
+fetchWeather();
 
 /* ===================== cuenta, nube y voz ===================== */
 const SB_URL="https://wvccfkytnxmhqyhidkfr.supabase.co",SB_KEY="sb_publishable_ARsf2-ndIvoK0wt2fXITyw_a1BrhcSB",AGENT_ID="agent_4501m9jyeae3fy5b32tfk6jcdfcm";
